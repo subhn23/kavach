@@ -1,0 +1,3 @@
+tags:
+  golden:
+    description: Pixel comparisons. Rendering differs slightly between OSes, so CI runs them on macOS only.
