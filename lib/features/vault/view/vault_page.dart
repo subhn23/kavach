@@ -270,7 +270,10 @@ class _DomainTile extends StatelessWidget {
       child: SuListTile(
         title: row.domain,
         subtitle: '${row.entries.length} logins',
-        leading: SiteAvatar(name: row.domain, host: row.domain),
+        leading: SiteAvatar(
+          name: row.domain,
+          hosts: [row.domain, ...row.entries.map(VaultGroups.hostOf).nonNulls],
+        ),
         onTap: onTap,
         trailing: Icon(
           open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
@@ -312,7 +315,7 @@ class _Tile extends StatelessWidget {
           subtitle: _subtitle(),
           leading: SiteAvatar(
             name: entry.title,
-            host: VaultGroups.hostOf(entry),
+            hosts: [?VaultGroups.hostOf(entry)],
           ),
           selected: selected,
           onTap: onTap,

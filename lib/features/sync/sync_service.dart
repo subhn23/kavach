@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import '../icons/site_icons.dart';
 import '../vault/data/vault_repository.dart';
 import 'channel.dart';
 import 'discovery.dart';
@@ -83,6 +84,9 @@ class SyncService implements SyncEngine {
 
   /// Called after a sync changed the local vault (to refresh the UI).
   final void Function()? onChanged;
+
+  /// Website icons to exchange, set while the vault is unlocked.
+  IconShare? icons;
 
   final Future<List<String>> Function() _addresses;
   ({Uint8List secret, DateTime expires})? _offer;
@@ -219,7 +223,12 @@ class SyncService implements SyncEngine {
           ),
         );
       }
-      final outcome = await SyncProtocol.run(session, _repo, clock: _clock);
+      final outcome = await SyncProtocol.run(
+        session,
+        _repo,
+        clock: _clock,
+        icons: icons,
+      );
       await _trust.markSynced(
         session.peer.id,
         at: now,

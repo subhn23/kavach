@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../icons/site_icons.dart';
 import '../vault/data/vault_repository.dart';
 import '../vault/domain/vault_entry.dart';
 import 'handshake.dart';
@@ -33,17 +34,19 @@ abstract final class SyncProtocol {
     SecureSession s,
     VaultRepository repo, {
     DateTime Function()? clock,
+    IconShare? icons,
   }) async {
     final now = (clock ?? () => DateTime.now().toUtc())();
     final local = SyncState(entries: repo.entries, tombstones: repo.tombstones);
-    await s.send(_encode(local));
-    final remote = _decode(
-      await s.receive(timeout: const Duration(minutes: 2)),
-    );
+    await s.send(_encode(local, icons?.export() ?? const {}));
+    final message = await s.receive(timeout: const Duration(minutes: 2));
+    final remote = _decode(message);
     final r = SyncMerge.merge(local, remote, now: now);
     if (r.changedLocal) {
       await repo.replaceAll(r.merged.entries, r.merged.tombstones);
     }
+    // After the merge, so icons for newly arrived entries are wanted.
+    await icons?.import(_icons(message));
     final titles = {for (final e in local.entries) e.id: e.title};
     // Tell the peer we are done before closing, so it never sees a cut-off.
     await s.send(Uint8List.fromList(utf8.encode('{"type":"done"}')));
@@ -58,19 +61,37 @@ abstract final class SyncProtocol {
     );
   }
 
-  static Uint8List _encode(SyncState s) => Uint8List.fromList(
-    utf8.encode(
-      jsonEncode({
-        'type': 'state',
-        'v': 1,
-        'entries': [for (final e in s.entries) e.toJson()],
-        'tombstones': {
-          for (final t in s.tombstones.entries)
-            t.key: t.value.toUtc().toIso8601String(),
-        },
-      }),
-    ),
-  );
+  /// Optional in the message, so a device without them still syncs.
+  static Map<String, Uint8List> _icons(Uint8List message) {
+    try {
+      final m = jsonDecode(utf8.decode(message)) as Map<String, dynamic>;
+      return {
+        for (final e in ((m['icons'] as Map?) ?? const {}).entries)
+          e.key as String: base64Decode(e.value as String),
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  static Uint8List _encode(SyncState s, Map<String, Uint8List> icons) =>
+      Uint8List.fromList(
+        utf8.encode(
+          jsonEncode({
+            'type': 'state',
+            'v': 1,
+            if (icons.isNotEmpty)
+              'icons': {
+                for (final e in icons.entries) e.key: base64Encode(e.value),
+              },
+            'entries': [for (final e in s.entries) e.toJson()],
+            'tombstones': {
+              for (final t in s.tombstones.entries)
+                t.key: t.value.toUtc().toIso8601String(),
+            },
+          }),
+        ),
+      );
 
   static SyncState _decode(Uint8List b) {
     final m = jsonDecode(utf8.decode(b)) as Map<String, dynamic>;
