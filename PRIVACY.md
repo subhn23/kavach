@@ -28,6 +28,13 @@ is showing a login form. Kavach uses that only to find matching logins in
 your vault, on the device. It never sends it anywhere, and it fills nothing
 until you unlock and choose.
 
+## Website icons
+
+Off by default. When you turn on **Show website icons**, Kavach asks each
+website in your vault for its own icon over HTTPS. Those sites (and your
+network) see the request. No icon service or other third party is used. The
+cache is encrypted and deleted when you turn the option off.
+
 ## Data on your device
 
 - `vault.kvch` and `vault.kvch.bak`: your encrypted vault and its previous version.

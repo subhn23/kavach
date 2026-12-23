@@ -8,6 +8,8 @@ import 'package:sutra_ui/sutra_ui.dart';
 import '../core/password/password_generator.dart';
 import '../core/platform/auto_lock.dart';
 import '../features/authenticator/view/authenticator_page.dart';
+import '../features/icons/site_avatar.dart';
+import '../features/icons/site_icons.dart';
 import '../features/autofill/autofill_cubit.dart';
 import '../features/autofill/domain/autofill_request.dart';
 import '../features/autofill/view/autofill_screen.dart';
@@ -159,6 +161,12 @@ class _UnlockedScopeState extends State<UnlockedScope>
       () => _vault.add(const VaultEvent.started()),
     ),
   );
+  late final SiteIcons _icons = SiteIcons(
+    repo: _services.repository,
+    store: _services.iconStore,
+    fetcher: _services.iconFetcher,
+  );
+
   late final AutoLock _autoLock = AutoLock(
     onLock: () => _session.add(const SessionEvent.lockRequested()),
   );
@@ -200,6 +208,7 @@ class _UnlockedScopeState extends State<UnlockedScope>
     WidgetsBinding.instance.removeObserver(this);
     HardwareKeyboard.instance.removeHandler(_onKey);
     _autoLock.dispose();
+    _icons.dispose();
     _services.screen.setSecure(false);
     _sync.close();
     _vault.close();
@@ -211,10 +220,13 @@ class _UnlockedScopeState extends State<UnlockedScope>
     return false;
   }
 
-  void _applySettings(AppSettings s) => _autoLock.configure(
-    idle: Duration(minutes: s.autoLockMinutes),
-    lockOnBackground: s.lockOnBackground,
-  );
+  void _applySettings(AppSettings s) {
+    _autoLock.configure(
+      idle: Duration(minutes: s.autoLockMinutes),
+      lockOnBackground: s.lockOnBackground,
+    );
+    _icons.setEnabled(s.showSiteIcons);
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -262,30 +274,33 @@ class _UnlockedScopeState extends State<UnlockedScope>
   }
 
   @override
-  Widget build(BuildContext context) => MultiBlocProvider(
-    providers: [
-      BlocProvider.value(value: _vault),
-      BlocProvider.value(value: _sync),
-    ],
-    child: MultiBlocListener(
-      listeners: [
-        BlocListener<VaultBloc, VaultState>(
-          listenWhen: (a, b) => a.entries != b.entries,
-          listener: (_, _) => _syncReminders(),
-        ),
-        BlocListener<SettingsCubit, AppSettings>(
-          listener: (_, s) {
-            _applySettings(s);
-            _syncReminders();
-          },
-        ),
+  Widget build(BuildContext context) => SiteIconsScope(
+    icons: _icons,
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _vault),
+        BlocProvider.value(value: _sync),
       ],
-      child: Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: (_) => _autoLock.touch(),
-        onPointerMove: (_) => _autoLock.touch(),
-        onPointerSignal: (_) => _autoLock.touch(),
-        child: widget.child,
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<VaultBloc, VaultState>(
+            listenWhen: (a, b) => a.entries != b.entries,
+            listener: (_, _) => _syncReminders(),
+          ),
+          BlocListener<SettingsCubit, AppSettings>(
+            listener: (_, s) {
+              _applySettings(s);
+              _syncReminders();
+            },
+          ),
+        ],
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _autoLock.touch(),
+          onPointerMove: (_) => _autoLock.touch(),
+          onPointerSignal: (_) => _autoLock.touch(),
+          child: widget.child,
+        ),
       ),
     ),
   );

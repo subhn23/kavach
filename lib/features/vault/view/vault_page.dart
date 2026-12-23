@@ -2,8 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
+import '../../icons/site_avatar.dart';
 import '../bloc/vault_bloc.dart';
 import '../domain/vault_entry.dart';
+import '../domain/vault_groups.dart';
 import '../domain/vault_query.dart';
 import 'entry_detail.dart';
 import 'entry_editor.dart';
@@ -28,6 +30,7 @@ class _VaultPageState extends State<VaultPage> {
   VaultEntry? _draft; // new or being edited
   bool _editing = false;
   final _search = TextEditingController();
+  final _open = <String>{};
 
   @override
   void initState() {
@@ -104,6 +107,51 @@ class _VaultPageState extends State<VaultPage> {
         );
       },
     );
+  }
+
+  /// Domains are closed until tapped. Searching and the selected entry open
+  /// theirs, so a match or selection is never hidden.
+  List<Widget> _rows(VaultState s, List<VaultEntry> visible) {
+    Widget tile(VaultEntry e, {bool grouped = false}) => _Tile(
+      entry: e,
+      grouped: grouped,
+      now: s.now ?? DateTime.now(),
+      selected: e.id == _selected && !_editing,
+      onTap: () => setState(() {
+        _selected = e.id;
+        _editing = false;
+      }),
+    );
+    final out = <Widget>[];
+    for (final row in VaultGroups.of(visible)) {
+      switch (row) {
+        case EntryRow(:final entry):
+          out.add(tile(entry));
+        case DomainRow(:final domain, :final entries):
+          final open =
+              _open.contains(domain) ||
+              s.query.text.isNotEmpty ||
+              entries.any((e) => e.id == _selected);
+          out.add(
+            _DomainTile(
+              row: row,
+              open: open,
+              onTap: () => setState(() {
+                if (open) {
+                  _open.remove(domain);
+                  if (entries.any((e) => e.id == _selected)) _selected = null;
+                } else {
+                  _open.add(domain);
+                }
+              }),
+            ),
+          );
+          if (open) {
+            out.addAll([for (final e in entries) tile(e, grouped: true)]);
+          }
+      }
+    }
+    return out;
   }
 
   Widget _list(BuildContext context, VaultState s) {
@@ -196,22 +244,40 @@ class _VaultPageState extends State<VaultPage> {
                     ),
                   ),
                 )
-              : ListView(
-                  children: [
-                    for (final e in visible)
-                      _Tile(
-                        entry: e,
-                        now: s.now ?? DateTime.now(),
-                        selected: e.id == _selected && !_editing,
-                        onTap: () => setState(() {
-                          _selected = e.id;
-                          _editing = false;
-                        }),
-                      ),
-                  ],
-                ),
+              : ListView(children: _rows(s, visible)),
         ),
       ],
+    );
+  }
+}
+
+class _DomainTile extends StatelessWidget {
+  const _DomainTile({
+    required this.row,
+    required this.open,
+    required this.onTap,
+  });
+
+  final DomainRow row;
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SuTheme.of(context);
+    return KeyedSubtree(
+      key: Key('domain-${row.domain}'),
+      child: SuListTile(
+        title: row.domain,
+        subtitle: '${row.entries.length} logins',
+        leading: SiteAvatar(name: row.domain, host: row.domain),
+        onTap: onTap,
+        trailing: Icon(
+          open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
+          size: 20,
+          color: c.textSubtle,
+        ),
+      ),
     );
   }
 }
@@ -222,7 +288,11 @@ class _Tile extends StatelessWidget {
     required this.now,
     required this.selected,
     required this.onTap,
+    this.grouped = false,
   });
+
+  /// Listed under a domain: indented, with the host shown.
+  final bool grouped;
 
   final VaultEntry entry;
   final DateTime now;
@@ -236,29 +306,49 @@ class _Tile extends StatelessWidget {
     final text = expiryText(entry, now);
     return KeyedSubtree(
       key: Key('entry-${entry.id}'),
-      child: SuListTile(
-        title: entry.title,
-        subtitle: entry.username.isNotEmpty ? entry.username : null,
-        leading: SuAvatar(name: entry.title),
-        selected: selected,
-        onTap: onTap,
-        trailing: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (entry.favorite)
-              Icon(LucideIcons.star, size: 16, color: c.accentText),
-            if (text != null && status != ExpiryStatus.ok)
-              SuTag(
-                label: text,
-                status: status == ExpiryStatus.expired
-                    ? SuStatus.error
-                    : SuStatus.warning,
-              ),
-          ],
+      child: _indent(
+        SuListTile(
+          title: entry.title,
+          subtitle: _subtitle(),
+          leading: SiteAvatar(
+            name: entry.title,
+            host: VaultGroups.hostOf(entry),
+          ),
+          selected: selected,
+          onTap: onTap,
+          trailing: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (entry.favorite)
+                Icon(LucideIcons.star, size: 16, color: c.accentText),
+              if (text != null && status != ExpiryStatus.ok)
+                SuTag(
+                  label: text,
+                  status: status == ExpiryStatus.expired
+                      ? SuStatus.error
+                      : SuStatus.warning,
+                ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget _indent(Widget child) => grouped
+      ? Padding(
+          padding: const EdgeInsets.only(left: SuSpace.s5),
+          child: child,
+        )
+      : child;
+
+  String? _subtitle() {
+    final parts = [
+      if (grouped) ?VaultGroups.hostOf(entry),
+      if (entry.username.isNotEmpty) entry.username,
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 }
 

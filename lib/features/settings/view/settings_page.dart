@@ -372,6 +372,18 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: SuSpace.s3),
+                    SuSwitchTile(
+                      key: const Key('set-site-icons'),
+                      label: 'Show website icons',
+                      value: s.showSiteIcons,
+                      onChanged: (v) =>
+                          set((x) => x.copyWith(showSiteIcons: v)),
+                    ),
+                    Text(
+                      'Each icon is fetched from its own website, which sees a request from your network. No icon service is used.',
+                      style: SuType.caption(c),
+                    ),
                   ]),
                   _Section('Security', [
                     SuDropdown<int>(

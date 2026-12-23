@@ -1,0 +1,133 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:kavach/core/crypto/kdf_params.dart';
+import 'package:kavach/core/crypto/vault_crypto.dart';
+import 'package:kavach/features/icons/icon_fetcher.dart';
+import 'package:kavach/features/icons/site_icons.dart';
+import 'package:kavach/features/vault/data/vault_repository.dart';
+import 'package:kavach/features/vault/data/vault_store.dart';
+
+final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
+
+(IconFetcher, List<String>) fetcher(
+  http.Response Function(http.Request) answer,
+) {
+  final asked = <String>[];
+  return (
+    IconFetcher(
+      client: MockClient((r) async {
+        asked.add(r.url.toString());
+        return answer(r);
+      }),
+    ),
+    asked,
+  );
+}
+
+Future<void> idle() => Future<void>.delayed(const Duration(milliseconds: 200));
+
+void main() {
+  group('fetcher', () {
+    test('takes /favicon.ico from the site itself', () async {
+      final (f, asked) = fetcher((_) => http.Response.bytes(png, 200));
+      expect(await f.fetch('vm.example.com'), png);
+      expect(asked, ['https://vm.example.com/favicon.ico']);
+    });
+
+    test('falls back to the page icon link', () async {
+      final (f, _) = fetcher(
+        (r) => switch (r.url.path) {
+          '/' => http.Response('<link rel="shortcut icon" href="/i.png">', 200),
+          '/i.png' => http.Response.bytes(png, 200),
+          _ => http.Response('', 404),
+        },
+      );
+      expect(await f.fetch('example.com'), png);
+    });
+
+    test('never asks another domain or plain http', () async {
+      final (f, asked) = fetcher(
+        (r) => r.url.path == '/'
+            ? http.Response(
+                '<link rel=icon href="https://cdn.tracker.net/i.png">'
+                '<link rel=icon href="http://example.com/i.png">',
+                200,
+              )
+            : http.Response(
+                '',
+                302,
+                headers: {'location': 'https://icons.other.org/x'},
+              ),
+      );
+      expect(await f.fetch('example.com'), isNull);
+      expect(asked.every((u) => u.startsWith('https://example.com/')), isTrue);
+    });
+
+    test('rejects things that are not images or are too big', () async {
+      final (f, _) = fetcher((_) => http.Response('<html>nope</html>', 200));
+      expect(await f.fetch('example.com'), isNull);
+      final (g, _) = fetcher(
+        (_) => http.Response.bytes([
+          ...png,
+          ...List.filled(IconFetcher.maxIcon, 0),
+        ], 200),
+      );
+      expect(await g.fetch('example.com'), isNull);
+    });
+  });
+
+  group('cache', () {
+    late VaultRepository repo;
+    late InMemoryIconStore store;
+    setUp(() async {
+      repo = VaultRepository(
+        store: InMemoryVaultStore(),
+        crypto: VaultCrypto(params: KdfParams.testOnly),
+      );
+      await repo.create('correct horse battery staple');
+      store = InMemoryIconStore();
+    });
+
+    test('nothing is fetched until turned on', () async {
+      final (f, asked) = fetcher((_) => http.Response.bytes(png, 200));
+      final icons = SiteIcons(repo: repo, store: store, fetcher: f);
+      expect(icons.iconFor('example.com'), isNull);
+      await idle();
+      expect(asked, isEmpty);
+    });
+
+    test('is encrypted, reused after restart, deleted when off', () async {
+      final (f, asked) = fetcher((_) => http.Response.bytes(png, 200));
+      final icons = SiteIcons(repo: repo, store: store, fetcher: f);
+      await icons.setEnabled(true);
+      icons.iconFor('example.com');
+      await idle();
+      expect(icons.iconFor('example.com'), png);
+      expect(latin1.decode(store.data!), isNot(contains('example.com')));
+
+      final again = SiteIcons(repo: repo, store: store, fetcher: f);
+      await again.setEnabled(true);
+      expect(again.iconFor('example.com'), png);
+      expect(asked, hasLength(1));
+      await again.setEnabled(false);
+      expect(store.data, isNull);
+      expect(again.iconFor('example.com'), isNull);
+    });
+
+    test('a site without an icon is not asked again straight away', () async {
+      final (f, asked) = fetcher((_) => http.Response('', 404));
+      final icons = SiteIcons(repo: repo, store: store, fetcher: f);
+      await icons.setEnabled(true);
+      icons.iconFor('example.com');
+      await idle();
+      final n = asked.length;
+      icons.iconFor('example.com');
+      await idle();
+      expect(asked, hasLength(n));
+    });
+  });
+}

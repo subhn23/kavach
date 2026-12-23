@@ -17,6 +17,7 @@ class AppSettings {
     this.hideNotificationNames = true,
     this.backupFolder,
     this.backupEveryDays = 7,
+    this.showSiteIcons = false,
   });
 
   final ThemePreference themeMode;
@@ -37,6 +38,9 @@ class AppSettings {
 
   /// 0 = manual only.
   final int backupEveryDays;
+
+  /// Off by default: showing icons means contacting each website.
+  final bool showSiteIcons;
 
   static const _defaultSeed = Color(0xFF0F62FE);
 
@@ -64,6 +68,7 @@ class AppSettings {
     bool? hideNotificationNames,
     Object? backupFolder = _keep,
     int? backupEveryDays,
+    bool? showSiteIcons,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     accentId: accentId ?? this.accentId,
@@ -79,6 +84,7 @@ class AppSettings {
         ? this.backupFolder
         : backupFolder as String?,
     backupEveryDays: backupEveryDays ?? this.backupEveryDays,
+    showSiteIcons: showSiteIcons ?? this.showSiteIcons,
   );
 
   static const _keep = Object();
@@ -106,6 +112,7 @@ class AppSettings {
     'hideNotificationNames': hideNotificationNames,
     'backupFolder': backupFolder,
     'backupEveryDays': backupEveryDays,
+    'showSiteIcons': showSiteIcons,
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
@@ -136,6 +143,7 @@ class AppSettings {
       ),
       backupFolder: pick<String?>('backupFolder', null),
       backupEveryDays: pick('backupEveryDays', d.backupEveryDays),
+      showSiteIcons: pick('showSiteIcons', d.showSiteIcons),
     ).sanitised();
   }
 
@@ -151,6 +159,7 @@ class AppSettings {
       other.hideNotificationNames == hideNotificationNames &&
       other.backupFolder == backupFolder &&
       other.backupEveryDays == backupEveryDays &&
+      other.showSiteIcons == showSiteIcons &&
       other.reminderDays.length == reminderDays.length &&
       Iterable<int>.generate(reminderDays.length)
           .every((i) => other.reminderDays[i] == reminderDays[i]);
@@ -165,5 +174,6 @@ class AppSettings {
     clipboardClearSeconds,
     hideNotificationNames,
     Object.hashAll(reminderDays),
+    showSiteIcons,
   );
 }

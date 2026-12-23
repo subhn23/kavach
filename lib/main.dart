@@ -7,6 +7,8 @@ import 'app/app.dart';
 import 'app/services.dart';
 import 'core/crypto/vault_crypto.dart';
 import 'features/autofill/autofill_platform.dart';
+import 'features/icons/icon_fetcher.dart';
+import 'features/icons/site_icons.dart';
 import 'features/settings/settings_store.dart';
 import 'features/sync/discovery.dart';
 import 'features/sync/sync_service.dart';
@@ -60,6 +62,8 @@ Future<void> main() async {
         browsers: Platform.isMacOS
             ? const MacBrowserReader()
             : const NoBrowserCredentials(),
+        iconFetcher: IconFetcher(),
+        iconStore: FileIconStore(File('${dir.path}/icons.bin')),
         vaultLocation: '${dir.path}/vault.kvch',
         syncFactory: (repo, onChanged) => SyncService(
           repo,
