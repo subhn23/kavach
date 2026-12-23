@@ -24,7 +24,8 @@ sealed class SessionEvent with _$SessionEvent {
   const factory SessionEvent.unlockRequested(String password) = _Unlock;
   const factory SessionEvent.restoreBackupRequested(String password) =
       _RestoreBackup;
-  const factory SessionEvent.lockRequested() = _Lock;
+  const factory SessionEvent.lockRequested({@Default(false) bool byUser}) =
+      _Lock;
 }
 
 @freezed
@@ -37,6 +38,9 @@ abstract class SessionState with _$SessionState {
 
     /// True when the vault file is damaged but a previous copy exists.
     @Default(false) bool backupAvailable,
+
+    /// The user pressed Lock, so do not prompt to unlock straight away.
+    @Default(false) bool lockedByUser,
   }) = _SessionState;
 }
 
@@ -171,7 +175,7 @@ class SessionBloc extends Bloc<SessionEvent, SessionState> {
   void _onLock(_Lock e, Emitter<SessionState> emit) {
     if (state.status != SessionStatus.unlocked) return;
     repository.lock();
-    emit(const SessionState(status: SessionStatus.locked));
+    emit(SessionState(status: SessionStatus.locked, lockedByUser: e.byUser));
   }
 
   @override

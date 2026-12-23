@@ -2,7 +2,19 @@
 
 Legend: `[x]` done and tested · `[~]` built and unit/widget-tested, not yet checked on real hardware · `[ ]` pending · `[!]` blocked on something outside the code (accounts, certificates, hardware).
 
-Test counts at last run: Kavach 516 (unit, bloc, widget, golden), macOS e2e 1 flow; sutra_ui 128; gallery 65. Coverage: `lib/core` 93.9%, all of `lib/` 93.8%.
+Test counts at last run: Kavach 522 (unit, bloc, widget, golden), macOS e2e 1 flow; sutra_ui 128; gallery 65. Coverage: `lib/core` 93.9%, all of `lib/` 93.8%.
+
+## Pending, in suggested order
+1. Own release signing key for Android (release builds still use the debug key)
+2. CI: `sutra_ui` is private, so the public build cannot check it out
+3. Confirm on real devices: device unlock, autofill fill and save, screenshot blocking, reminders
+4. Browser extension for desktop autofill, then auto-type for Windows/Linux
+5. Sync: keep a conflict copy, automatic background sync
+6. Google Drive sign-in (needs OAuth client ids), folder backups on Android
+7. Autofill inside the keyboard (Android 11+), macOS system AutoFill (needs an Apple developer account)
+8. KeePass and encrypted Aegis import, file attachments, QR from a screenshot, reorder codes
+9. Reminders on Windows/Linux, onboarding tour, accessibility pass
+10. Release: build on Windows and Linux, installers, splash screen, Linux icon, code signing, independent security review
 
 ## 1. Security core
 - [x] Argon2id (19 MiB, t=2, p=1) + XChaCha20-Poly1305, versioned `KVCH` format, authenticated header, golden vault file
@@ -19,7 +31,7 @@ Test counts at last run: Kavach 516 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [x] Clipboard auto-clear (only if the clipboard still holds our value)
 - [x] Change master password (UI + re-encryption; turns biometric unlock off)
 - [x] Recovery kit (printable text sheet, never contains the password)
-- [~] Biometric unlock (`local_auth` + Keystore/Keychain). Fake-tested; needs a fingerprint test on the phone. macOS Keychain from a sandboxed, ad-hoc-signed debug build may refuse to store; then the option simply stays off.
+- [~] Device unlock: fingerprint/face with screen-lock (PIN) fallback, asks without a tap, can be turned on from the unlock screen. Fake-tested; needs a check on the phones
 - [~] Android `FLAG_SECURE` while unlocked (MethodChannel in MainActivity). Fake-tested; check that screenshots are blocked on the phone.
 - [ ] Zero secrets in memory: keys are destroyed on lock, but Dart strings cannot be wiped (documented in SECURITY.md)
 
@@ -50,7 +62,7 @@ Test counts at last run: Kavach 516 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [x] Add by secret, `otpauth://` link, Google Authenticator export, Aegis plain JSON
 - [x] Rename, delete (keeps the login if the entry has one), export links (with warning)
 - [x] HOTP (next code) and Steam codes
-- [~] QR scan with the camera (Android, `mobile_scanner`). Fake-tested; needs a real scan.
+- [x] QR scan of authenticator codes with the camera (`mobile_scanner`)
 - [ ] QR from a screenshot/image on desktop
 - [ ] Manual reorder (currently alphabetical)
 - [ ] Encrypted Aegis import (asks the user to export unencrypted)
@@ -121,7 +133,8 @@ Test counts at last run: Kavach 516 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [x] Use a different login once, with a warning, then remember it for that app/site
 - [x] Save prompt (Android's own) → save new login or update the password (resets expiry); two-step logins handled
 - [x] Settings › Autofill: status and a shortcut to Android's setting
-- [~] Installed on the Nokia and registered with Android; filling and saving in real apps and Chrome not yet tried (needs your unlock)
+- [~] In Chrome on a real phone, "Fill with Kavach" appears and opens the fill screen; the fill itself, the save prompt and native apps still to be confirmed
+- [ ] Tell the user when Chrome is still set to "Autofill with Google" (Chrome then never asks Kavach)
 - [ ] Inline keyboard suggestions (Android 11+)
 - [ ] Desktop: browser extension + native messaging (see docs/autofill.md)
 - [ ] Windows/Linux auto-type hotkey

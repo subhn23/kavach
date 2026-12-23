@@ -129,14 +129,14 @@ return lockRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( String password)?  createRequested,TResult Function( String password)?  unlockRequested,TResult Function( String password)?  restoreBackupRequested,TResult Function()?  lockRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( String password)?  createRequested,TResult Function( String password)?  unlockRequested,TResult Function( String password)?  restoreBackupRequested,TResult Function( bool byUser)?  lockRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Started() when started != null:
 return started();case _Create() when createRequested != null:
 return createRequested(_that.password);case _Unlock() when unlockRequested != null:
 return unlockRequested(_that.password);case _RestoreBackup() when restoreBackupRequested != null:
 return restoreBackupRequested(_that.password);case _Lock() when lockRequested != null:
-return lockRequested();case _:
+return lockRequested(_that.byUser);case _:
   return orElse();
 
 }
@@ -154,14 +154,14 @@ return lockRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( String password)  createRequested,required TResult Function( String password)  unlockRequested,required TResult Function( String password)  restoreBackupRequested,required TResult Function()  lockRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( String password)  createRequested,required TResult Function( String password)  unlockRequested,required TResult Function( String password)  restoreBackupRequested,required TResult Function( bool byUser)  lockRequested,}) {final _that = this;
 switch (_that) {
 case _Started():
 return started();case _Create():
 return createRequested(_that.password);case _Unlock():
 return unlockRequested(_that.password);case _RestoreBackup():
 return restoreBackupRequested(_that.password);case _Lock():
-return lockRequested();}
+return lockRequested(_that.byUser);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -175,14 +175,14 @@ return lockRequested();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( String password)?  createRequested,TResult? Function( String password)?  unlockRequested,TResult? Function( String password)?  restoreBackupRequested,TResult? Function()?  lockRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( String password)?  createRequested,TResult? Function( String password)?  unlockRequested,TResult? Function( String password)?  restoreBackupRequested,TResult? Function( bool byUser)?  lockRequested,}) {final _that = this;
 switch (_that) {
 case _Started() when started != null:
 return started();case _Create() when createRequested != null:
 return createRequested(_that.password);case _Unlock() when unlockRequested != null:
 return unlockRequested(_that.password);case _RestoreBackup() when restoreBackupRequested != null:
 return restoreBackupRequested(_that.password);case _Lock() when lockRequested != null:
-return lockRequested();case _:
+return lockRequested(_that.byUser);case _:
   return null;
 
 }
@@ -430,39 +430,76 @@ as String,
 
 
 class _Lock implements SessionEvent {
-  const _Lock();
+  const _Lock({this.byUser = false});
   
 
+@JsonKey() final  bool byUser;
 
-
+/// Create a copy of SessionEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LockCopyWith<_Lock> get copyWith => __$LockCopyWithImpl<_Lock>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Lock);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Lock&&(identical(other.byUser, byUser) || other.byUser == byUser));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,byUser);
+}
 
 @override
 String toString() {
-    return 'SessionEvent.lockRequested()';
+    return 'SessionEvent.lockRequested(byUser: $byUser)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class _$LockCopyWith<$Res> implements $SessionEventCopyWith<$Res> {
+  factory _$LockCopyWith(_Lock value, $Res Function(_Lock) _then) = __$LockCopyWithImpl;
+@useResult
+$Res call({
+ bool byUser
+});
 
 
+
+
+}
+/// @nodoc
+class __$LockCopyWithImpl<$Res>
+    implements _$LockCopyWith<$Res> {
+  __$LockCopyWithImpl(this._self, this._then);
+
+  final _Lock _self;
+  final $Res Function(_Lock) _then;
+
+/// Create a copy of SessionEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? byUser = null,}) {
+  return _then(_Lock(
+byUser: null == byUser ? _self.byUser : byUser // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 mixin _$SessionState {
 
  SessionStatus get status; bool get busy; SessionError? get error; int get failedAttempts;/// True when the vault file is damaged but a previous copy exists.
- bool get backupAvailable;
+ bool get backupAvailable;/// The user pressed Lock, so do not prompt to unlock straight away.
+ bool get lockedByUser;
 /// Create a copy of SessionState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -474,20 +511,20 @@ $SessionStateCopyWith<SessionState> get copyWith => _$SessionStateCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as SessionState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.busy, _this.busy) || other.busy == _this.busy)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.failedAttempts, _this.failedAttempts) || other.failedAttempts == _this.failedAttempts)&&(identical(other.backupAvailable, _this.backupAvailable) || other.backupAvailable == _this.backupAvailable));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.busy, _this.busy) || other.busy == _this.busy)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.failedAttempts, _this.failedAttempts) || other.failedAttempts == _this.failedAttempts)&&(identical(other.backupAvailable, _this.backupAvailable) || other.backupAvailable == _this.backupAvailable)&&(identical(other.lockedByUser, _this.lockedByUser) || other.lockedByUser == _this.lockedByUser));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SessionState;
-  return Object.hash(runtimeType,_this.status,_this.busy,_this.error,_this.failedAttempts,_this.backupAvailable);
+  return Object.hash(runtimeType,_this.status,_this.busy,_this.error,_this.failedAttempts,_this.backupAvailable,_this.lockedByUser);
 }
 
 @override
 String toString() {
   final _this = this as SessionState;
-  return 'SessionState(status: ${_this.status}, busy: ${_this.busy}, error: ${_this.error}, failedAttempts: ${_this.failedAttempts}, backupAvailable: ${_this.backupAvailable})';
+  return 'SessionState(status: ${_this.status}, busy: ${_this.busy}, error: ${_this.error}, failedAttempts: ${_this.failedAttempts}, backupAvailable: ${_this.backupAvailable}, lockedByUser: ${_this.lockedByUser})';
 }
 
 
@@ -498,7 +535,7 @@ abstract mixin class $SessionStateCopyWith<$Res>  {
   factory $SessionStateCopyWith(SessionState value, $Res Function(SessionState) _then) = _$SessionStateCopyWithImpl;
 @useResult
 $Res call({
- SessionStatus status, bool busy, SessionError? error, int failedAttempts, bool backupAvailable
+ SessionStatus status, bool busy, SessionError? error, int failedAttempts, bool backupAvailable, bool lockedByUser
 });
 
 
@@ -515,13 +552,14 @@ class _$SessionStateCopyWithImpl<$Res>
 
 /// Create a copy of SessionState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? busy = null,Object? error = freezed,Object? failedAttempts = null,Object? backupAvailable = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? busy = null,Object? error = freezed,Object? failedAttempts = null,Object? backupAvailable = null,Object? lockedByUser = null,}) {
   return _then(SessionState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SessionStatus,busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as SessionError?,failedAttempts: null == failedAttempts ? _self.failedAttempts : failedAttempts // ignore: cast_nullable_to_non_nullable
 as int,backupAvailable: null == backupAvailable ? _self.backupAvailable : backupAvailable // ignore: cast_nullable_to_non_nullable
+as bool,lockedByUser: null == lockedByUser ? _self.lockedByUser : lockedByUser // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -607,10 +645,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SessionStatus status,  bool busy,  SessionError? error,  int failedAttempts,  bool backupAvailable)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SessionStatus status,  bool busy,  SessionError? error,  int failedAttempts,  bool backupAvailable,  bool lockedByUser)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SessionState() when $default != null:
-return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.backupAvailable);case _:
+return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.backupAvailable,_that.lockedByUser);case _:
   return orElse();
 
 }
@@ -628,10 +666,10 @@ return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.b
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SessionStatus status,  bool busy,  SessionError? error,  int failedAttempts,  bool backupAvailable)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SessionStatus status,  bool busy,  SessionError? error,  int failedAttempts,  bool backupAvailable,  bool lockedByUser)  $default,) {final _that = this;
 switch (_that) {
 case _SessionState():
-return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.backupAvailable);case _:
+return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.backupAvailable,_that.lockedByUser);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -648,10 +686,10 @@ return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.b
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SessionStatus status,  bool busy,  SessionError? error,  int failedAttempts,  bool backupAvailable)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SessionStatus status,  bool busy,  SessionError? error,  int failedAttempts,  bool backupAvailable,  bool lockedByUser)?  $default,) {final _that = this;
 switch (_that) {
 case _SessionState() when $default != null:
-return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.backupAvailable);case _:
+return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.backupAvailable,_that.lockedByUser);case _:
   return null;
 
 }
@@ -663,7 +701,7 @@ return $default(_that.status,_that.busy,_that.error,_that.failedAttempts,_that.b
 
 
 class _SessionState implements SessionState {
-  const _SessionState({this.status = SessionStatus.checking, this.busy = false, this.error, this.failedAttempts = 0, this.backupAvailable = false});
+  const _SessionState({this.status = SessionStatus.checking, this.busy = false, this.error, this.failedAttempts = 0, this.backupAvailable = false, this.lockedByUser = false});
   
 
 @override@JsonKey() final  SessionStatus status;
@@ -672,6 +710,8 @@ class _SessionState implements SessionState {
 @override@JsonKey() final  int failedAttempts;
 /// True when the vault file is damaged but a previous copy exists.
 @override@JsonKey() final  bool backupAvailable;
+/// The user pressed Lock, so do not prompt to unlock straight away.
+@override@JsonKey() final  bool lockedByUser;
 
 /// Create a copy of SessionState
 /// with the given fields replaced by the non-null parameter values.
@@ -683,18 +723,18 @@ _$SessionStateCopyWith<_SessionState> get copyWith => __$SessionStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionState&&(identical(other.status, status) || other.status == status)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.error, error) || other.error == error)&&(identical(other.failedAttempts, failedAttempts) || other.failedAttempts == failedAttempts)&&(identical(other.backupAvailable, backupAvailable) || other.backupAvailable == backupAvailable));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionState&&(identical(other.status, status) || other.status == status)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.error, error) || other.error == error)&&(identical(other.failedAttempts, failedAttempts) || other.failedAttempts == failedAttempts)&&(identical(other.backupAvailable, backupAvailable) || other.backupAvailable == backupAvailable)&&(identical(other.lockedByUser, lockedByUser) || other.lockedByUser == lockedByUser));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,busy,error,failedAttempts,backupAvailable);
+    return Object.hash(runtimeType,status,busy,error,failedAttempts,backupAvailable,lockedByUser);
 }
 
 @override
 String toString() {
-    return 'SessionState(status: $status, busy: $busy, error: $error, failedAttempts: $failedAttempts, backupAvailable: $backupAvailable)';
+    return 'SessionState(status: $status, busy: $busy, error: $error, failedAttempts: $failedAttempts, backupAvailable: $backupAvailable, lockedByUser: $lockedByUser)';
 }
 
 
@@ -705,7 +745,7 @@ abstract mixin class _$SessionStateCopyWith<$Res> implements $SessionStateCopyWi
   factory _$SessionStateCopyWith(_SessionState value, $Res Function(_SessionState) _then) = __$SessionStateCopyWithImpl;
 @override @useResult
 $Res call({
- SessionStatus status, bool busy, SessionError? error, int failedAttempts, bool backupAvailable
+ SessionStatus status, bool busy, SessionError? error, int failedAttempts, bool backupAvailable, bool lockedByUser
 });
 
 
@@ -722,13 +762,14 @@ class __$SessionStateCopyWithImpl<$Res>
 
 /// Create a copy of SessionState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? busy = null,Object? error = freezed,Object? failedAttempts = null,Object? backupAvailable = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? busy = null,Object? error = freezed,Object? failedAttempts = null,Object? backupAvailable = null,Object? lockedByUser = null,}) {
   return _then(_SessionState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SessionStatus,busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as SessionError?,failedAttempts: null == failedAttempts ? _self.failedAttempts : failedAttempts // ignore: cast_nullable_to_non_nullable
 as int,backupAvailable: null == backupAvailable ? _self.backupAvailable : backupAvailable // ignore: cast_nullable_to_non_nullable
+as bool,lockedByUser: null == lockedByUser ? _self.lockedByUser : lockedByUser // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

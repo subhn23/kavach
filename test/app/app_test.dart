@@ -293,8 +293,10 @@ void main() {
   testWidgets('biometric unlock appears when enabled and unlocks', (t) async {
     final s = await _setup();
     s.bio.stored = _pw;
+    s.bio.refuse = true; // the automatic prompt is dismissed
     await _open(t, s);
     expect(find.byKey(const Key('unlock-biometric')), findsOneWidget);
+    s.bio.refuse = false;
     await t.tap(find.byKey(const Key('unlock-biometric')));
     await _settle(t);
     expect(find.byKey(const Key('lock')), findsOneWidget);

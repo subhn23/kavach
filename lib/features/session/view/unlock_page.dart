@@ -17,42 +17,104 @@ class UnlockPage extends StatefulWidget {
   State<UnlockPage> createState() => _UnlockPageState();
 }
 
-class _UnlockPageState extends State<UnlockPage> {
+class _UnlockPageState extends State<UnlockPage> with WidgetsBindingObserver {
   final _password = TextEditingController();
   bool _empty = false;
   bool _bio = false;
 
+  /// Device unlock exists here but is not set up yet.
+  bool _canEnable = false;
+  bool _enable = false;
+  bool _prompting = false;
+  bool _wasAway = false;
+
   @override
   void initState() {
     super.initState();
-    widget.biometrics?.isEnabled.then((v) {
-      if (mounted && v) setState(() => _bio = true);
-    });
+    WidgetsBinding.instance.addObserver(this);
+    // Locked because the app went to the background: ask on the way back.
+    final life = WidgetsBinding.instance.lifecycleState;
+    _wasAway = life != null && life != AppLifecycleState.resumed;
+    _load();
     _password.addListener(() {
       if (_empty && _password.text.isNotEmpty) setState(() => _empty = false);
     });
   }
 
+  Future<void> _load() async {
+    final gate = widget.biometrics;
+    if (gate == null) return;
+    final enabled = await gate.isEnabled;
+    final available = enabled || await gate.isAvailable;
+    if (!mounted) return;
+    setState(() {
+      _bio = enabled;
+      _canEnable = !enabled && available;
+    });
+    _autoPrompt();
+  }
+
+  /// Asks for fingerprint or PIN without a tap, unless the user just locked.
+  /// A request from another app (autofill) always asks.
+  void _autoPrompt() {
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (!_bio || (life != null && life != AppLifecycleState.resumed)) return;
+    final s = context.read<SessionBloc>().state;
+    if (s.busy || (s.lockedByUser && widget.notice == null)) return;
+    _useBiometrics();
+  }
+
+  // Coming back to the app asks again. The system prompt itself can pause the
+  // app, so that does not count, or cancelling would loop.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && !_prompting) _wasAway = true;
+    if (state == AppLifecycleState.resumed && _wasAway) {
+      _wasAway = false;
+      _autoPrompt();
+    }
+  }
+
+  @override
+  void didUpdateWidget(UnlockPage old) {
+    super.didUpdateWidget(old);
+    if (old.notice == null && widget.notice != null) _autoPrompt();
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _password.dispose();
     super.dispose();
   }
 
   Future<void> _useBiometrics() async {
+    if (_prompting) return;
+    _prompting = true;
     final bloc = context.read<SessionBloc>();
-    final pw = await widget.biometrics?.unlock();
-    if (pw != null && mounted) bloc.add(SessionEvent.unlockRequested(pw));
+    try {
+      final pw = await widget.biometrics?.unlock();
+      if (pw != null && mounted) bloc.add(SessionEvent.unlockRequested(pw));
+    } finally {
+      _prompting = false;
+    }
   }
 
   void _submit() {
-    if (_password.text.isEmpty) {
+    final pw = _password.text;
+    if (pw.isEmpty) {
       setState(() => _empty = true);
       return;
     }
-    context.read<SessionBloc>().add(
-      SessionEvent.unlockRequested(_password.text),
-    );
+    final bloc = context.read<SessionBloc>();
+    final gate = widget.biometrics;
+    if (_enable && gate != null) {
+      // This page is gone once unlocked, so the follow-up does not use it.
+      bloc.stream.firstWhere((s) => !s.busy).then((s) async {
+        if (s.status == SessionStatus.unlocked) await gate.enable(pw);
+      }, onError: (_) {});
+    }
+    bloc.add(SessionEvent.unlockRequested(pw));
   }
 
   @override
@@ -109,6 +171,15 @@ class _UnlockPageState extends State<UnlockPage> {
           const SizedBox(height: SuSpace.s2),
           Text('${s.failedAttempts} failed attempts', style: SuType.caption(c)),
         ],
+        if (_canEnable) ...[
+          const SizedBox(height: SuSpace.s3),
+          SuSwitchTile(
+            key: const Key('unlock-enable-device'),
+            label: 'Next time, use fingerprint or screen lock',
+            value: _enable,
+            onChanged: (v) => setState(() => _enable = v),
+          ),
+        ],
         const SizedBox(height: SuSpace.s4),
         SuButton(
           key: const Key('unlock-submit'),
@@ -120,7 +191,7 @@ class _UnlockPageState extends State<UnlockPage> {
           const SizedBox(height: SuSpace.s3),
           SuButton(
             key: const Key('unlock-biometric'),
-            label: 'Use fingerprint or face',
+            label: 'Use fingerprint or screen lock',
             icon: LucideIcons.fingerprint,
             kind: SuButtonKind.tertiary,
             onPressed: s.busy ? null : _useBiometrics,

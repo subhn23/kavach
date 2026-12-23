@@ -102,7 +102,7 @@ class _BackupSectionState extends State<BackupSection> {
       builder: (_) => _RestoreDialog(service: svc, backup: b),
     );
     if (done == true) {
-      session?.add(const SessionEvent.lockRequested());
+      session?.add(const SessionEvent.lockRequested(byUser: true));
       _toast('Restored. Unlock with the password that backup was made with.');
     }
   }

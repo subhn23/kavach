@@ -37,9 +37,7 @@ Until 1.0, only the latest release gets fixes.
 - **A weak or reused master password.** It is the only key. Kavach enforces 12+
   characters and a strength estimate but cannot stop a guessable phrase.
 - **Forgetting the master password.** There is no recovery and no back door.
-- **Biometric unlock trade-off.** When enabled, the master password is stored in
-  the OS keystore (Android Keystore / macOS Keychain) behind a biometric check.
-  Anyone who can enrol a fingerprint or face on the device can open the vault.
+- **Device unlock trade-off.** See "Device unlock" below.
 - **Memory hygiene in Dart.** Keys are destroyed on lock, but Dart strings are
   immutable and garbage-collected, so copies of secrets may stay in memory
   until overwritten.
@@ -79,3 +77,10 @@ could try to use it, so do not show it in a shared or recorded space.
 ## macOS is not sandboxed
 
 See docs/browser-import.md.
+
+## Device unlock
+
+When turned on, the master password is kept in the platform's secure storage and
+read after a fingerprint, face or screen-lock check made by the app. Anyone who
+knows the device's PIN or pattern can therefore open the vault, and the check is
+not bound to a hardware key. Leave it off if that is not acceptable.

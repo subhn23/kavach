@@ -27,7 +27,7 @@ Targets: macOS · Linux (incl. Omarchy) · Windows · Android (phone & tablet).
   folder), automatic schedule, version list and restore
 - **Import/export**: Bitwarden, 1Password, Chrome, CSV; encrypted export
 - **Security**: auto-lock (idle and background), clipboard auto-clear, screenshot
-  blocking on Android, optional biometric unlock, printable recovery kit
+  blocking on Android, optional fingerprint or screen-lock unlock, printable recovery kit
 - No accounts, no analytics, no telemetry ([PRIVACY.md](PRIVACY.md))
 
 The UI is built on [`sutra_ui`](../sutra_ui) (adaptive phone/tablet/desktop,
