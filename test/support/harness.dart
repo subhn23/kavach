@@ -49,6 +49,8 @@ class FakeBiometrics implements BiometricGate {
   String? stored;
   bool refuse = false;
   @override
+  Future<void>? activePrompt;
+  @override
   Future<bool> get isAvailable async => available;
   @override
   Future<bool> get isEnabled async => stored != null;

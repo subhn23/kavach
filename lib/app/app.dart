@@ -220,8 +220,32 @@ class _UnlockedScopeState extends State<UnlockedScope>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      _autoLock.backgrounded();
+      _background();
     }
+  }
+
+  bool _waitingForCheck = false;
+
+  /// Locks on leaving the app, except while our own fingerprint or PIN check
+  /// covers it. If the app is still away once that ends, lock then.
+  void _background() {
+    final check = _services.biometrics.activePrompt;
+    if (check == null) {
+      _autoLock.backgrounded();
+      return;
+    }
+    if (_waitingForCheck) return;
+    _waitingForCheck = true;
+    check.whenComplete(() async {
+      // Give the app a moment to return to the front.
+      await Future<void>.delayed(const Duration(seconds: 1));
+      _waitingForCheck = false;
+      if (!mounted) return;
+      final now = WidgetsBinding.instance.lifecycleState;
+      if (now != null && now != AppLifecycleState.resumed) {
+        _autoLock.backgrounded();
+      }
+    });
   }
 
   void _syncReminders() {
@@ -396,7 +420,7 @@ class _TopBar extends StatelessWidget {
               icon: LucideIcons.lock,
               semanticLabel: 'Lock vault',
               onPressed: () => context.read<SessionBloc>().add(
-                const SessionEvent.lockRequested(),
+                const SessionEvent.lockRequested(byUser: true),
               ),
             ),
           ],

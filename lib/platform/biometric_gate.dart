@@ -4,11 +4,11 @@ import 'package:local_auth/local_auth.dart';
 import '../core/platform/gateways.dart';
 
 /// Keeps the master password in the device's secure storage (Keychain /
-/// Keystore) and releases it only after a successful biometric check.
+/// Keystore) and releases it only after a successful fingerprint, face or
+/// screen-lock (PIN, pattern, password) check.
 ///
-/// The trade-off is stated in the settings screen: anyone who can enrol a
-/// fingerprint or face on this device can open the vault. Turn it off if that
-/// matters.
+/// The trade-off is stated in the settings screen: anyone who knows the screen
+/// lock of this device can open the vault. Turn it off if that matters.
 class DeviceBiometricGate implements BiometricGate {
   DeviceBiometricGate({
     LocalAuthentication? auth,
@@ -23,8 +23,8 @@ class DeviceBiometricGate implements BiometricGate {
   @override
   Future<bool> get isAvailable async {
     try {
-      if (!await _auth.isDeviceSupported()) return false;
-      return (await _auth.getAvailableBiometrics()).isNotEmpty;
+      // True with a fingerprint, face, or just a screen lock (PIN, pattern).
+      return await _auth.isDeviceSupported();
     } catch (_) {
       return false;
     }
@@ -39,14 +39,22 @@ class DeviceBiometricGate implements BiometricGate {
     }
   }
 
+  Future<bool>? _active;
+
+  @override
+  Future<void>? get activePrompt => _active;
+
+  // Leave persistAcrossBackgrounding off. The PIN screen backgrounds the app,
+  // and the plugin would then start a new check on every return, forever.
   Future<bool> _prompt(String reason) async {
+    final check = _auth
+        .authenticate(localizedReason: reason, biometricOnly: false)
+        .catchError((Object _) => false);
+    _active = check;
     try {
-      return await _auth.authenticate(
-        localizedReason: reason,
-        biometricOnly: true,
-      );
-    } catch (_) {
-      return false;
+      return await check;
+    } finally {
+      _active = null;
     }
   }
 

@@ -37,10 +37,17 @@ abstract interface class BiometricGate {
 
   /// Prompts the user; returns the stored password or null if refused.
   Future<String?> unlock();
+
+  /// Completes when the system check now on screen is over; null if none is.
+  /// The check covers the app (the PIN screen on Android), which must not be
+  /// mistaken for the user leaving.
+  Future<void>? get activePrompt;
 }
 
 class NoBiometrics implements BiometricGate {
   const NoBiometrics();
+  @override
+  Future<void>? get activePrompt => null;
   @override
   Future<bool> get isAvailable async => false;
   @override

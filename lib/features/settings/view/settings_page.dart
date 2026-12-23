@@ -79,8 +79,8 @@ class _SettingsPageState extends State<SettingsPage> {
     final pw = await showSuDialog<String>(
       context,
       builder: (_) => _AskPassword<String>(
-        title: 'Turn on biometric unlock',
-        explain: 'Your master password will be kept in the secure storage of this device and released only after you pass a fingerprint or face check.',
+        title: 'Turn on device unlock',
+        explain: 'Your master password will be kept in the secure storage of this device and released after a fingerprint, face or screen lock check. Anyone who knows your screen lock can then open the vault.',
         fieldKey: 'bio-password',
         confirmKey: 'bio-confirm',
         verify: (p) async => await repo.verifyPassword(p) ? p : null,
@@ -90,7 +90,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final ok = await b.enable(pw);
     if (mounted) setState(() => _bioEnabled = ok);
     _toast(
-      ok ? 'Biometric unlock is on' : 'Could not turn on biometric unlock',
+      ok ? 'Device unlock is on' : 'Could not turn on device unlock',
       status: ok ? SuStatus.success : SuStatus.error,
     );
   }
@@ -414,7 +414,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(height: SuSpace.s3),
                       SuSwitchTile(
                         key: const Key('set-biometric'),
-                        label: 'Unlock with fingerprint or face',
+                        label: 'Unlock with fingerprint or screen lock',
                         value: _bioEnabled,
                         onChanged: (_) => _toggleBiometric(),
                       ),
