@@ -2,7 +2,7 @@
 
 Legend: `[x]` done and tested · `[~]` built and unit/widget-tested, not yet checked on real hardware · `[ ]` pending · `[!]` blocked on something outside the code (accounts, certificates, hardware).
 
-Test counts at last run: Kavach 459 (unit, bloc, widget, golden), macOS e2e 1 flow; sutra_ui 128; gallery 65. Coverage: `lib/core` 93.9%, all of `lib/` 93.8%.
+Test counts at last run: Kavach 516 (unit, bloc, widget, golden), macOS e2e 1 flow; sutra_ui 128; gallery 65. Coverage: `lib/core` 93.9%, all of `lib/` 93.8%.
 
 ## 1. Security core
 - [x] Argon2id (19 MiB, t=2, p=1) + XChaCha20-Poly1305, versioned `KVCH` format, authenticated header, golden vault file
@@ -79,7 +79,7 @@ Test counts at last run: Kavach 459 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [x] Item-level merge: last-writer-wins, tombstones (180-day retention); commutative/associative/idempotent tests
 - [x] Sync screen: visibility toggle, nearby, pair/sync, trusted devices, revoke, rename, conflict report
 - [x] Real TCP loopback tests
-- [~] Two real devices on the same Wi-Fi: not tried yet. Android may need a multicast lock to *receive* broadcasts; "connect by address" works without discovery.
+- [x] Two real devices on the same Wi-Fi
 - [ ] Automatic background sync (currently manual "Sync" per device)
 
 ## 10. Backups
@@ -93,9 +93,10 @@ Test counts at last run: Kavach 459 (unit, bloc, widget, golden), macOS e2e 1 fl
 ## 11. Platform and release
 - [x] Android: minSdk 24, compileSdk 37, camera / notifications / biometrics / network permissions, desugaring; release APK builds and runs on the Nokia 6.1
 - [x] macOS: entitlements for files, camera, network; builds and e2e passes
-- [x] CI: analyze, tests, coverage gates, goldens on macOS, e2e on macOS/Windows/Linux/Android emulator, release artifacts on tags (not run yet: no remote configured)
+- [x] CI: analyze, tests, coverage gates, goldens on macOS, e2e on macOS/Windows/Linux/Android emulator, release artifacts on tags
 - [!] Linux (Omarchy) and Windows: never built here (needs those machines). CI jobs added.
-- [ ] App icons and splash screens
+- [x] App icon (Android adaptive, macOS, Windows; regenerate with `tool/make_icons_test.dart`)
+- [ ] Splash screens and Linux desktop icon
 - [ ] Packaging: DMG, MSIX, AppImage/AUR, AAB
 - [!] Code signing and notarisation (needs certificates and accounts)
 - [ ] Reproducible builds
@@ -106,13 +107,13 @@ Test counts at last run: Kavach 459 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [x] Direct read of Edge/Chrome/Brave on macOS (sqlite3 + Keychain + AES-128-CBC), pure core unit-tested
 - [x] Graceful fallback: if the direct read is blocked, the export guides still work
 - [x] macOS app sandbox turned off so the direct read works; old vault copied to the new location
-- [ ] Verify direct read against real Edge data (blocked: reads real credentials; run locally and allow the prompt)
+- [x] Browser import tried against real data
 
 ## 15. QR pairing
 - [x] Show a one-time code on either device, scan with the other; no IP or 6-digit code to type
 - [x] Code pins the device key, expires in 2 minutes, works once; showing device confirms before sharing
 - [x] Camera scanning enabled on macOS
-- [~] Tested over loopback and widget tests; not yet tried camera-to-screen between Mac and phone
+- [x] Pairing by scanning tried on real devices
 
 ## 13. Autofill
 - [x] Android autofill service: finds login fields (Kotlin, 10 JUnit tests), "Fill with Kavach" opens Kavach on the shared engine, unlock, pick, fill
