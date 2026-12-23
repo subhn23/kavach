@@ -59,6 +59,7 @@ Test counts at last run: Kavach 522 (unit, bloc, widget, golden), macOS e2e 1 fl
 
 - [x] Logins of one domain grouped, with subdomains inside
 - [x] Website icons (off by default, fetched from each site, encrypted cache)
+- [x] Icons fetched for all entries, kept when a site is unreachable, shared by sync
 
 ## 4. Authenticator
 - [x] Live codes, countdown, tap to copy, next-code preview

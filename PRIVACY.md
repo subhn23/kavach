@@ -34,6 +34,9 @@ Off by default. When you turn on **Show website icons**, Kavach asks each
 website in your vault for its own icon over HTTPS. Those sites (and your
 network) see the request. No icon service or other third party is used. The
 cache is encrypted and deleted when you turn the option off.
+When you sync with a paired device, icons are sent over the encrypted channel so
+a device that cannot reach a site can still show its icon; a device with the
+option off ignores them.
 
 ## Data on your device
 

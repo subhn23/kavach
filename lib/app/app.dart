@@ -25,6 +25,7 @@ import '../features/settings/app_settings.dart';
 import '../features/settings/settings_cubit.dart';
 import '../features/settings/view/settings_page.dart';
 import '../features/sync/sync_cubit.dart';
+import '../features/sync/sync_service.dart';
 import '../features/sync/view/sync_page.dart';
 import '../features/vault/bloc/vault_bloc.dart';
 import '../features/vault/data/vault_repository.dart';
@@ -155,12 +156,17 @@ class _UnlockedScopeState extends State<UnlockedScope>
     _services.repository,
     clock: _services.clock,
   )..add(const VaultEvent.started());
-  late final SyncCubit _sync = SyncCubit(
-    _services.syncFactory?.call(
+  late final SyncCubit _sync = SyncCubit(_engine());
+
+  SyncEngine? _engine() {
+    final engine = _services.syncFactory?.call(
       _services.repository,
       () => _vault.add(const VaultEvent.started()),
-    ),
-  );
+    );
+    if (engine is SyncService) engine.icons = _icons;
+    return engine;
+  }
+
   late final SiteIcons _icons = SiteIcons(
     repo: _services.repository,
     store: _services.iconStore,
@@ -225,7 +231,11 @@ class _UnlockedScopeState extends State<UnlockedScope>
       idle: Duration(minutes: s.autoLockMinutes),
       lockOnBackground: s.lockOnBackground,
     );
-    _icons.setEnabled(s.showSiteIcons);
+    _icons.setEnabled(s.showSiteIcons).then((_) => _trackIcons());
+  }
+
+  void _trackIcons() {
+    if (mounted && _vault.state.loaded) _icons.track(_vault.state.entries);
   }
 
   @override
@@ -285,7 +295,10 @@ class _UnlockedScopeState extends State<UnlockedScope>
         listeners: [
           BlocListener<VaultBloc, VaultState>(
             listenWhen: (a, b) => a.entries != b.entries,
-            listener: (_, _) => _syncReminders(),
+            listener: (_, _) {
+              _syncReminders();
+              _trackIcons();
+            },
           ),
           BlocListener<SettingsCubit, AppSettings>(
             listener: (_, s) {

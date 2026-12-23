@@ -14,17 +14,21 @@ class SiteIconsScope extends InheritedNotifier<SiteIcons> {
 
 /// The website's icon, or the usual initials when there is none.
 class SiteAvatar extends StatelessWidget {
-  const SiteAvatar({super.key, required this.name, this.host});
+  const SiteAvatar({super.key, required this.name, this.hosts = const []});
 
   final String name;
-  final String? host;
+
+  /// The first of these with an icon wins.
+  final List<String> hosts;
 
   @override
   Widget build(BuildContext context) {
     final icons = context
         .dependOnInheritedWidgetOfExactType<SiteIconsScope>()
         ?.notifier;
-    final bytes = host == null ? null : icons?.iconFor(host!);
+    final bytes = icons == null
+        ? null
+        : hosts.map(icons.iconFor).nonNulls.firstOrNull;
     final letters = SuAvatar(name: name);
     if (bytes == null) return letters;
     return Container(

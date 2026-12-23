@@ -10,6 +10,7 @@ import 'package:kavach/features/icons/icon_fetcher.dart';
 import 'package:kavach/features/icons/site_icons.dart';
 import 'package:kavach/features/vault/data/vault_repository.dart';
 import 'package:kavach/features/vault/data/vault_store.dart';
+import 'package:kavach/features/vault/domain/vault_entry.dart';
 
 final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
 
@@ -27,6 +28,9 @@ final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
     asked,
   );
 }
+
+VaultEntry site(String id, String url) =>
+    VaultEntry(id: id, title: id, url: url, updatedAt: DateTime.utc(2026));
 
 Future<void> idle() => Future<void>.delayed(const Duration(milliseconds: 200));
 
@@ -128,6 +132,41 @@ void main() {
       icons.iconFor('example.com');
       await idle();
       expect(asked, hasLength(n));
+    });
+
+    test('fetches every entry, and keeps an icon that stops loading', () async {
+      var up = true;
+      var now = DateTime(2026);
+      final (f, asked) = fetcher(
+        (_) => up ? http.Response.bytes(png, 200) : http.Response('', 503),
+      );
+      final icons = SiteIcons(
+        repo: repo,
+        store: store,
+        fetcher: f,
+        clock: () => now,
+      );
+      await icons.setEnabled(true);
+      await icons.track([site('1', 'a.example.org'), site('2', 'other.net')]);
+      await idle();
+      expect(asked, hasLength(2));
+      up = false;
+      now = now.add(const Duration(days: 8));
+      await icons.track([site('1', 'a.example.org')]);
+      await idle();
+      expect(asked.length, greaterThan(2));
+      expect(icons.iconFor('a.example.org'), png);
+    });
+
+    test('shared icons are limited to sites in this vault', () async {
+      await repo.upsert(site('1', 'mine.org'));
+      final (f, _) = fetcher((_) => http.Response('', 404));
+      final icons = SiteIcons(repo: repo, store: store, fetcher: f);
+      await icons.import({'mine.org': png});
+      expect(icons.export(), isEmpty, reason: 'off: nothing kept or sent');
+      await icons.setEnabled(true);
+      await icons.import({'mine.org': png, 'not-mine.org': png});
+      expect(icons.export().keys, ['mine.org']);
     });
   });
 }
