@@ -4,6 +4,8 @@ import '../core/crypto/vault_crypto.dart';
 import '../core/platform/clipboard_service.dart';
 import '../core/platform/gateways.dart';
 import '../features/autofill/autofill_platform.dart';
+import '../features/icons/icon_fetcher.dart';
+import '../features/icons/site_icons.dart';
 import '../features/reminders/reminder_planner.dart';
 import '../features/transfer/chromium_import.dart';
 import '../features/settings/settings_store.dart';
@@ -28,8 +30,11 @@ class AppServices {
     this.syncFactory,
     this.autofill = const NoAutofill(),
     this.browsers = const NoBrowserCredentials(),
+    this.iconFetcher,
+    IconStore? iconStore,
     this.vaultLocation = 'the Kavach data folder on this device',
-  }) : clipboard = ClipboardService(clipboardApi ?? SystemClipboard()),
+  }) : iconStore = iconStore ?? InMemoryIconStore(),
+       clipboard = ClipboardService(clipboardApi ?? SystemClipboard()),
        settingsStore = settingsStore ?? InMemorySettingsStore(),
        crypto = crypto ?? VaultCrypto(useIsolate: true),
        clock = clock ?? (() => DateTime.now().toUtc()),
@@ -64,6 +69,10 @@ class AppServices {
   /// Builds the LAN sync engine for an unlocked vault; null disables sync.
   final SyncEngine Function(VaultRepository repo, void Function() onChanged)?
   syncFactory;
+
+  /// Null when website icons are not available.
+  final IconFetcher? iconFetcher;
+  final IconStore iconStore;
 
   /// Where the vault file lives, for the recovery kit.
   final String vaultLocation;

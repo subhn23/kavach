@@ -57,6 +57,9 @@ Test counts at last run: Kavach 522 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [ ] Accessibility pass (screen reader labels audit, 200% text, contrast check)
 - [ ] Onboarding tour
 
+- [x] Logins of one domain grouped, with subdomains inside
+- [x] Website icons (off by default, fetched from each site, encrypted cache)
+
 ## 4. Authenticator
 - [x] Live codes, countdown, tap to copy, next-code preview
 - [x] Add by secret, `otpauth://` link, Google Authenticator export, Aegis plain JSON
