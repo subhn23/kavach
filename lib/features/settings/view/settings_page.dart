@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
+import '../../icons/site_avatar.dart';
 import '../../../app/services.dart';
 import '../../../core/crypto/errors.dart';
 import '../../session/domain/master_password_policy.dart';
@@ -32,6 +33,15 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  void _refreshIcons() {
+    final icons = context
+        .getInheritedWidgetOfExactType<SiteIconsScope>()
+        ?.notifier;
+    if (icons == null) return;
+    icons.refresh(context.read<VaultBloc>().state.entries);
+    showSuToast(context, 'Refreshing website icons');
+  }
+
   bool _bioAvailable = false;
   bool _bioEnabled = false;
 
@@ -384,6 +394,19 @@ class _SettingsPageState extends State<SettingsPage> {
                       'Each icon is fetched from its own website, which sees a request from your network. No icon service is used.',
                       style: SuType.caption(c),
                     ),
+                    if (s.showSiteIcons) ...[
+                      const SizedBox(height: SuSpace.s3),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SuButton(
+                          key: const Key('refresh-site-icons'),
+                          label: 'Refresh icons',
+                          icon: LucideIcons.refreshCw,
+                          kind: SuButtonKind.tertiary,
+                          onPressed: _refreshIcons,
+                        ),
+                      ),
+                    ],
                   ]),
                   _Section('Security', [
                     SuDropdown<int>(
