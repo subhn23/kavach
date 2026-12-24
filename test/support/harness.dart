@@ -187,7 +187,10 @@ Future<void> typeInto(WidgetTester t, String key, String text) async {
 Future<void> tapKey(WidgetTester t, String key) async {
   final f = find.byKey(Key(key));
   await t.ensureVisible(f);
+  // Let any scroll-into-view finish: a moving list ignores taps.
+  // One frame starts the scroll animation, the next finishes it.
   await t.pump();
+  await t.pump(const Duration(milliseconds: 300));
   await t.tap(f);
   await t.pump();
 }
