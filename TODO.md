@@ -54,7 +54,8 @@ Test counts at last run: Kavach 522 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [x] Manual theme and accent (Settings, saved)
 - [x] Keyboard never hides the focused field on phones (found on the Nokia, fixed in `sutra_ui`)
 - [x] Golden tests: vault (phone + desktop), authenticator, health, unlock, light + dark
-- [ ] Accessibility pass (screen reader labels audit, 200% text, contrast check)
+- [x] Accessibility checks in tests: tap target labels and size, contrast, 200% text (`test/accessibility/`)
+- [ ] Accessibility, still to do: listen through with TalkBack and VoiceOver; cover the autofill screen and the export, restore and browser import dialogs; check other accent colours
 - [ ] Onboarding tour
 
 - [x] Logins of one domain grouped, with subdomains inside
