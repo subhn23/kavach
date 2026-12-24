@@ -272,7 +272,10 @@ class _DomainTile extends StatelessWidget {
         subtitle: '${row.entries.length} logins',
         leading: SiteAvatar(
           name: row.domain,
-          hosts: [row.domain, ...row.entries.map(VaultGroups.hostOf).nonNulls],
+          hosts: [
+            if (!row.isSubnet) row.domain,
+            ...row.entries.map(VaultGroups.hostOf).nonNulls,
+          ],
         ),
         onTap: onTap,
         trailing: Icon(

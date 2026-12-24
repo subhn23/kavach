@@ -200,6 +200,16 @@ void main() {
       expect(icons.iconFor('example.com'), png);
     });
 
+    test('a subnet group is not treated as a website', () {
+      expect(
+        SiteIcons.hostsOf([
+          site('1', 'http://192.168.1.2'),
+          site('2', 'http://192.168.1.3'),
+        ]),
+        {'192.168.1.2', '192.168.1.3'},
+      );
+    });
+
     test('shared icons are limited to sites in this vault', () async {
       await repo.upsert(site('1', 'mine.org'));
       final (f, _) = fetcher((_) => http.Response('', 404));
