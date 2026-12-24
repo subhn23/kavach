@@ -19,6 +19,11 @@ abstract interface class AutofillPlatform {
 
   Future<bool> isEnabled();
   Future<void> openSettings();
+
+  /// True when an installed Chrome still uses its own autofill, so never asks
+  /// Kavach. Null when there is no Chrome that can say.
+  Future<bool?> chromeNeedsSetup();
+  Future<void> openChromeSettings();
 }
 
 class NoAutofill implements AutofillPlatform {
@@ -37,6 +42,10 @@ class NoAutofill implements AutofillPlatform {
   Future<bool> isEnabled() async => false;
   @override
   Future<void> openSettings() async {}
+  @override
+  Future<bool?> chromeNeedsSetup() async => null;
+  @override
+  Future<void> openChromeSettings() async {}
 }
 
 class AndroidAutofill implements AutofillPlatform {
@@ -78,4 +87,12 @@ class AndroidAutofill implements AutofillPlatform {
 
   @override
   Future<void> openSettings() => _channel.invokeMethod('openSettings');
+
+  @override
+  Future<bool?> chromeNeedsSetup() =>
+      _channel.invokeMethod<bool>('chromeNeedsSetup');
+
+  @override
+  Future<void> openChromeSettings() =>
+      _channel.invokeMethod('openChromeSettings');
 }

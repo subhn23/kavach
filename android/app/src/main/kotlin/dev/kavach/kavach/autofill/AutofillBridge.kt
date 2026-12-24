@@ -84,6 +84,11 @@ object AutofillBridge {
                     }
                     result.success(null)
                 }
+                "chromeNeedsSetup" -> result.success(ChromeAutofill.needsSetup(activity))
+                "openChromeSettings" -> {
+                    ChromeAutofill.openSettings(activity)
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
