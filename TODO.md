@@ -141,7 +141,8 @@ Test counts at last run: Kavach 522 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [~] In Chrome on a real phone, "Fill with Kavach" appears and opens the fill screen; the fill itself, the save prompt and native apps still to be confirmed
 - [x] Tell the user when Chrome is still set to "Autofill with Google" (Chrome then never asks Kavach)
 - [ ] Inline keyboard suggestions (Android 11+)
-- [ ] Desktop: browser extension + native messaging (see docs/autofill.md)
+- [x] Desktop: browser extension for Chrome and Edge on macOS (docs/browser-extension.md)
+- [ ] Browser extension: Firefox, Windows, Linux; ship the helper inside the app
 - [ ] Windows/Linux auto-type hotkey
 - [!] macOS Credential Provider extension (needs Apple developer account)
 

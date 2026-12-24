@@ -18,6 +18,7 @@ class AppSettings {
     this.backupFolder,
     this.backupEveryDays = 7,
     this.showSiteIcons = false,
+    this.browserExtension = false,
   });
 
   final ThemePreference themeMode;
@@ -41,6 +42,9 @@ class AppSettings {
 
   /// Off by default: showing icons means contacting each website.
   final bool showSiteIcons;
+
+  /// Desktop: let the paired browser extension ask for logins.
+  final bool browserExtension;
 
   static const _defaultSeed = Color(0xFF0F62FE);
 
@@ -69,6 +73,7 @@ class AppSettings {
     Object? backupFolder = _keep,
     int? backupEveryDays,
     bool? showSiteIcons,
+    bool? browserExtension,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     accentId: accentId ?? this.accentId,
@@ -85,6 +90,7 @@ class AppSettings {
         : backupFolder as String?,
     backupEveryDays: backupEveryDays ?? this.backupEveryDays,
     showSiteIcons: showSiteIcons ?? this.showSiteIcons,
+    browserExtension: browserExtension ?? this.browserExtension,
   );
 
   static const _keep = Object();
@@ -113,6 +119,7 @@ class AppSettings {
     'backupFolder': backupFolder,
     'backupEveryDays': backupEveryDays,
     'showSiteIcons': showSiteIcons,
+    'browserExtension': browserExtension,
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
@@ -144,6 +151,7 @@ class AppSettings {
       backupFolder: pick<String?>('backupFolder', null),
       backupEveryDays: pick('backupEveryDays', d.backupEveryDays),
       showSiteIcons: pick('showSiteIcons', d.showSiteIcons),
+      browserExtension: pick('browserExtension', d.browserExtension),
     ).sanitised();
   }
 
@@ -160,6 +168,7 @@ class AppSettings {
       other.backupFolder == backupFolder &&
       other.backupEveryDays == backupEveryDays &&
       other.showSiteIcons == showSiteIcons &&
+      other.browserExtension == browserExtension &&
       other.reminderDays.length == reminderDays.length &&
       Iterable<int>.generate(reminderDays.length)
           .every((i) => other.reminderDays[i] == reminderDays[i]);
@@ -175,5 +184,6 @@ class AppSettings {
     hideNotificationNames,
     Object.hashAll(reminderDays),
     showSiteIcons,
+    browserExtension,
   );
 }
