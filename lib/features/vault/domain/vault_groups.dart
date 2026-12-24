@@ -52,9 +52,23 @@ abstract final class VaultGroups {
     if (!url.startsWith('android:')) return null;
     final package = Uri.tryParse(url)?.host ?? '';
     if (!package.contains('.')) return null;
-    final domain = Domains.registrable(package.split('.').reversed.join('.'));
-    return webDomains.contains(domain) ? domain : null;
+    final parts = package.toLowerCase().split('.');
+    final domain = Domains.registrable(parts.reversed.join('.'));
+    if (webDomains.contains(domain)) return domain;
+    // Some packages reverse to no real domain (`mega.privacy.…`), so try the
+    // brand: the first word that is not a domain ending. Only when exactly one
+    // saved website has that name.
+    final brand = parts.where((p) => !_endings.contains(p)).firstOrNull;
+    final named = [
+      for (final d in webDomains)
+        if (d.split('.').first == brand) d,
+    ];
+    return named.length == 1 ? named.single : null;
   }
+
+  static const _endings = {
+    'com', 'org', 'net', 'io', 'co', 'app', 'dev', 'me', 'in', 'uk', 'us', //
+  };
 
   /// Entries sharing a main domain, or a local `/24` network, become one
   /// [DomainRow], placed where the first of them was. Order is otherwise
