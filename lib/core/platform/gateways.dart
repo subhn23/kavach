@@ -76,3 +76,15 @@ class NoScreenGuard implements ScreenGuard {
 abstract interface class QrScanner {
   Future<String?> scan(BuildContext context);
 }
+
+/// The app's icon on the home screen, where the system allows changing it.
+abstract interface class LauncherIcon {
+  /// Matches the icon to an accent colour preset.
+  Future<void> use(String accentId);
+}
+
+class NoLauncherIcon implements LauncherIcon {
+  const NoLauncherIcon();
+  @override
+  Future<void> use(String accentId) async {}
+}
