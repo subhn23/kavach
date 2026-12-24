@@ -3,6 +3,7 @@ import 'dart:math';
 import '../core/crypto/vault_crypto.dart';
 import '../core/platform/clipboard_service.dart';
 import '../core/platform/gateways.dart';
+import '../features/browser/browser_server.dart';
 import '../features/autofill/autofill_platform.dart';
 import '../features/icons/icon_fetcher.dart';
 import '../features/icons/site_icons.dart';
@@ -27,6 +28,7 @@ class AppServices {
     this.biometrics = const NoBiometrics(),
     this.screen = const NoScreenGuard(),
     this.launcherIcon = const NoLauncherIcon(),
+    this.browser,
     this.qr,
     this.syncFactory,
     this.autofill = const NoAutofill(),
@@ -58,6 +60,9 @@ class AppServices {
   final BiometricGate biometrics;
   final ScreenGuard screen;
   final LauncherIcon launcherIcon;
+
+  /// Null where the browser extension is not supported.
+  final BrowserConnection? browser;
 
   /// Null when this device cannot scan QR codes.
   final QrScanner? qr;

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Kavach",
+  "version": "0.1.0",
+  "description": "Fill and save passwords with the Kavach app on this computer.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA9gl/TLYydV+MxckPObhRu0vLw3tHVUtx/23OLewjrFkbgJjUGx+3P1HNF7bHRs2qxh851koxkiVENlyPnYnOzil+5ONARb8BV/oFSDwkALs9ODxUWdW+kmzYhxGoEBruluFeAaQNFkI2o1FjWZIBQ4Ifn0waZb8NSaiN5Yd0USkZ4+pWYN8mNR0Te1sX+0q4ATQhC3qVLDboGzl+OoiZSJ9BNiWiMVikfPG8x8PfuSfNngyR1nnCSZGPGuqdEqvsny8V3yXzVy5xf533qKfloQoZStCfZ6Ry70bJplUbDgboMO8iETq0mogKbTezufFb5uQeozlQ4ozdCbUoqMTTZwIDAQAB",
+  "permissions": ["nativeMessaging", "storage", "activeTab"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_icon": "icons/icon.png" },
+  "icons": { "128": "icons/icon.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["forms.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

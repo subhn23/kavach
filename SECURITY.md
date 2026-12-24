@@ -48,6 +48,25 @@ Until 1.0, only the latest release gets fixes.
 - **Deleted entries on devices that stay offline for more than 180 days** can come
   back on their next sync, because deletion markers are kept for 180 days.
 
+## Browser extension
+
+Off by default. While on and unlocked, programs running as you can open
+Kavach's local socket, so a browser must first be paired (you compare a 6-digit
+code) and then presents a random token; the vault keeps only its hash. A
+password is released only to a page whose domain matches the entry, over HTTPS
+or on the local network.
+
+Limits:
+
+- Malware running as you can read the token from the browser's profile. This is
+  within "control of your unlocked device" above.
+- Matching is by main domain, without the full Public Suffix List, so sites
+  sharing one (some hosting services) are offered each other's logins. The exact
+  host is listed first and you choose.
+- A captured sign-in waits in the browser's memory for up to 5 minutes until you
+  save or dismiss it.
+- The extension reads the sign-in fields of pages you visit, to offer saving.
+
 ## Cryptography summary
 
 - KDF: Argon2id, 19 MiB memory, 2 iterations, 1 lane (OWASP minimum),
