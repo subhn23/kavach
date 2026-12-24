@@ -73,15 +73,27 @@ object AutofillBridge {
                 }
                 "openSettings" -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        // Android closes this screen at once if the package named
+                        // is already the service. To change away from Kavach,
+                        // name one that does not exist and the list is shown.
+                        val manager = activity.getSystemService(AutofillManager::class.java)
+                        val name =
+                            if (manager?.hasEnabledAutofillServices() == true) "${activity.packageName}.none"
+                            else activity.packageName
                         try {
                             activity.startActivity(
                                 Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE)
-                                    .setData(Uri.parse("package:${activity.packageName}")),
+                                    .setData(Uri.parse("package:$name")),
                             )
                         } catch (_: Exception) {
                             activity.startActivity(Intent(Settings.ACTION_SETTINGS))
                         }
                     }
+                    result.success(null)
+                }
+                "chromeNeedsSetup" -> result.success(ChromeAutofill.needsSetup(activity))
+                "openChromeSettings" -> {
+                    ChromeAutofill.openSettings(activity)
                     result.success(null)
                 }
                 else -> result.notImplemented()

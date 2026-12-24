@@ -139,7 +139,7 @@ Test counts at last run: Kavach 522 (unit, bloc, widget, golden), macOS e2e 1 fl
 - [x] Save prompt (Android's own) → save new login or update the password (resets expiry); two-step logins handled
 - [x] Settings › Autofill: status and a shortcut to Android's setting
 - [~] In Chrome on a real phone, "Fill with Kavach" appears and opens the fill screen; the fill itself, the save prompt and native apps still to be confirmed
-- [ ] Tell the user when Chrome is still set to "Autofill with Google" (Chrome then never asks Kavach)
+- [x] Tell the user when Chrome is still set to "Autofill with Google" (Chrome then never asks Kavach)
 - [ ] Inline keyboard suggestions (Android 11+)
 - [ ] Desktop: browser extension + native messaging (see docs/autofill.md)
 - [ ] Windows/Linux auto-type hotkey

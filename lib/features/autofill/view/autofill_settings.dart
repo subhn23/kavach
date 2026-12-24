@@ -16,6 +16,7 @@ class AutofillSettings extends StatefulWidget {
 class _AutofillSettingsState extends State<AutofillSettings>
     with WidgetsBindingObserver {
   bool? _enabled;
+  bool? _chromeOff;
 
   @override
   void initState() {
@@ -44,6 +45,15 @@ class _AutofillSettingsState extends State<AutofillSettings>
       v = false;
     }
     if (mounted) setState(() => _enabled = v);
+
+    if (!mounted) return;
+    bool? chrome;
+    try {
+      chrome = await context.read<AppServices>().autofill.chromeNeedsSetup();
+    } catch (_) {
+      chrome = null;
+    }
+    if (mounted) setState(() => _chromeOff = chrome);
   }
 
   @override
@@ -79,10 +89,21 @@ class _AutofillSettingsState extends State<AutofillSettings>
           onPressed: () => context.read<AppServices>().autofill.openSettings(),
         ),
         const SizedBox(height: SuSpace.s2),
-        Text(
-          'In Chrome, also turn on Settings › Autofill services › "Autofill using another service".',
-          style: SuType.caption(c),
-        ),
+        if (_chromeOff == true)
+          SuNotification(
+            key: const Key('chrome-warning'),
+            status: SuStatus.warning,
+            title: 'Chrome is not using Kavach',
+            message: 'Chrome still uses its own autofill. Turn on "Autofill using another service" in its settings, then restart Chrome.',
+            actionLabel: 'Open Chrome settings',
+            onAction: () =>
+                context.read<AppServices>().autofill.openChromeSettings(),
+          )
+        else if (_chromeOff == null)
+          Text(
+            'In Chrome, also turn on Settings › Autofill services › "Autofill using another service".',
+            style: SuType.caption(c),
+          ),
       ],
     );
   }
