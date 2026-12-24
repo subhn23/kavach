@@ -114,8 +114,8 @@ void main() {
       await _enter(t, 'unlock-password', _pw);
       await t.tap(find.byKey(const Key('unlock-submit')));
       await _waitFor(t, find.byKey(const Key('lock')));
-      // The entry survived the restart.
-      expect(find.text('GitHub'), findsWidgets);
+      // The entry survived the restart. The list loads after the screen appears.
+      await _waitFor(t, find.text('GitHub'));
 
       // Generator still works.
       await t.tap(find.text('Generator').first);
