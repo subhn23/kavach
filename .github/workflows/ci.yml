@@ -22,6 +22,7 @@ jobs:
         run: |
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
+          node --test ../kavach/browser_extension/test/*.test.js
           flutter analyze
           flutter test --coverage --exclude-tags golden
           dart run tool/coverage_gate.dart coverage/lcov.info lib/core 90

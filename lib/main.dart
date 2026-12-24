@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app/app.dart';
 import 'app/services.dart';
 import 'core/crypto/vault_crypto.dart';
+import 'features/browser/browser_server.dart';
 import 'features/autofill/autofill_platform.dart';
 import 'features/icons/icon_fetcher.dart';
 import 'features/icons/site_icons.dart';
@@ -59,6 +60,10 @@ Future<void> main() async {
         biometrics: DeviceBiometricGate(),
         screen: PlatformScreenGuard(),
         launcherIcon: const PlatformLauncherIcon(),
+        // Chrome and Edge on macOS so far.
+        browser: Platform.isMacOS
+            ? BrowserServer('${dir.path}/browser.sock')
+            : null,
         qr: mobile || Platform.isMacOS ? CameraQrScanner() : null,
         autofill: Platform.isAndroid ? AndroidAutofill() : const NoAutofill(),
         browsers: Platform.isMacOS

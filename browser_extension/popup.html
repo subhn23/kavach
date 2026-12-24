@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kavach</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { width: 320px; margin: 0; padding: 16px; font: 14px system-ui, sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  button { min-height: 36px; padding: 0 12px; border: 1px solid #0f62fe; background: #0f62fe; color: #fff; cursor: pointer; }
+  button.quiet { background: transparent; color: inherit; }
+  .row { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid #8884; }
+  .row div { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  small { display: block; opacity: .7; }
+</style>
+<h1>Kavach</h1>
+<main id="main" aria-live="polite"></main>
+<script src="popup.js"></script>

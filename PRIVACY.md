@@ -21,6 +21,11 @@ permission only because LAN sync uses sockets.
 - **Biometrics**: optional unlock. The OS performs the check; Kavach never sees fingerprint or face data.
 - **Files**: only the files and folders you pick for import, export and backup.
 
+## Browser extension (macOS)
+
+The extension notices sign-ins on pages you visit so it can offer to save them.
+They go only to Kavach on the same computer. Nothing is sent over the network.
+
 ## Autofill (Android)
 
 When Kavach is your autofill service, Android tells it which app or website
