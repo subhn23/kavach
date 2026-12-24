@@ -1,47 +1,15 @@
 // Regenerates the app icons: flutter test tool/make_icons_test.dart
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kavach/app/kavach_mark.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 const green = Color(0xFF0A8500);
-
-/// The Lucide "shield-check" mark the app shows, on its 24x24 grid.
-void mark(Canvas c, double size, double span) {
-  c.save();
-  c.translate((size - span) / 2, (size - span) / 2);
-  c.scale(span / 24);
-  final pen = Paint()
-    ..color = const Color(0xFFFFFFFF)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 2
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round;
-  const r = Radius.circular(1);
-  final shield = Path()
-    ..moveTo(20, 13)
-    ..cubicTo(20, 18, 16.5, 20.5, 12.34, 21.95)
-    ..arcToPoint(const Offset(11.67, 21.94), radius: r)
-    ..cubicTo(7.5, 20.5, 4, 18, 4, 13)
-    ..lineTo(4, 6)
-    ..arcToPoint(const Offset(5, 5), radius: r)
-    ..cubicTo(7, 5, 9.5, 3.8, 11.24, 2.28)
-    ..arcToPoint(const Offset(12.76, 2.28), radius: const Radius.circular(1.17))
-    ..cubicTo(14.51, 3.81, 17, 5, 19, 5)
-    ..arcToPoint(const Offset(20, 6), radius: r)
-    ..close();
-  c.drawPath(shield, pen);
-  c.drawPath(
-    Path()
-      ..moveTo(9, 12)
-      ..lineTo(11, 14)
-      ..lineTo(15, 10),
-    pen,
-  );
-  c.restore();
-}
+const white = Color(0xFFFFFFFF);
 
 Future<void> png(
   String path,
@@ -58,6 +26,25 @@ Future<void> png(
     ..writeAsBytesSync(data!.buffer.asUint8List());
 }
 
+List<int> ico(List<int> sizes, List<List<int>> images) {
+  final head = ByteData(6 + 16 * sizes.length)
+    ..setUint16(2, 1, Endian.little)
+    ..setUint16(4, sizes.length, Endian.little);
+  var offset = head.lengthInBytes;
+  for (var i = 0; i < sizes.length; i++) {
+    final at = 6 + 16 * i;
+    head
+      ..setUint8(at, sizes[i] % 256) // 0 means 256.
+      ..setUint8(at + 1, sizes[i] % 256)
+      ..setUint16(at + 4, 1, Endian.little)
+      ..setUint16(at + 6, 32, Endian.little)
+      ..setUint32(at + 8, images[i].length, Endian.little)
+      ..setUint32(at + 12, offset, Endian.little);
+    offset += images[i].length;
+  }
+  return [...head.buffer.asUint8List(), for (final image in images) ...image];
+}
+
 void main() {
   testWidgets('write icons', (t) async {
     await t.runAsync(() async {
@@ -72,10 +59,28 @@ void main() {
               RRect.fromLTRBR(100, 100, 924, 924, const Radius.circular(185)),
               fill,
             );
-            mark(c, w, 560);
+            paintKavachMark(c, w, 530, white);
           },
         );
       }
+      // Windows: one .ico holding a PNG per size.
+      const sizes = [16, 32, 48, 256];
+      final images = <List<int>>[];
+      for (final s in sizes) {
+        final path = '${Directory.systemTemp.path}/kavach_ico_$s.png';
+        await png(path, s, (c, w) {
+          c.drawRRect(
+            RRect.fromLTRBR(32, 32, 992, 992, const Radius.circular(215)),
+            fill,
+          );
+          paintKavachMark(c, w, 640, white);
+        });
+        images.add(File(path).readAsBytesSync());
+        File(path).deleteSync();
+      }
+      File('windows/runner/resources/app_icon.ico')
+          .writeAsBytesSync(ico(sizes, images));
+
       const densities = {
         'mdpi': 1.0,
         'hdpi': 1.5,
@@ -96,14 +101,15 @@ void main() {
               w * .46,
               Paint()..color = p.seed,
             );
-            mark(c, w, 600);
+            paintKavachMark(c, w, 560, white);
           });
         }
         // Android 8+: the launcher masks and colours the background itself.
         await png(
           '$dir/ic_launcher_foreground.png',
           (108 * value).round(),
-          (c, w) => mark(c, w, 520),
+          // Inside the 66/108 safe circle the launcher never cuts.
+          (c, w) => paintKavachMark(c, w, 460, white),
         );
       }
     });
