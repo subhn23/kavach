@@ -68,7 +68,41 @@ void main() {
               ),
       );
       expect(await f.fetch('example.com'), isNull);
-      expect(asked.every((u) => u.startsWith('https://example.com/')), isTrue);
+      expect(
+        asked.every(
+          (u) => RegExp(r'^https://(www\.)?example\.com/').hasMatch(u),
+        ),
+        isTrue,
+      );
+    });
+
+    test('tries www when the bare domain serves a page instead', () async {
+      final (f, _) = fetcher(
+        (r) => r.url.host == 'www.example.com'
+            ? http.Response.bytes(png, 200)
+            : http.Response('<html></html>', 200),
+      );
+      expect(await f.fetch('example.com'), png);
+    });
+
+    test('a subdomain without an icon borrows its main domain\'s', () async {
+      final (f, asked) = fetcher(
+        (r) => r.url.host == 'example.com'
+            ? http.Response.bytes(png, 200)
+            : http.Response('', 404),
+      );
+      expect(await f.fetch('app.example.com'), png);
+      expect(asked.first, 'https://app.example.com/favicon.ico');
+    });
+
+    test('an address or local name has nothing to fall back to', () async {
+      final (f, asked) = fetcher((_) => http.Response('', 404));
+      await f.fetch('192.168.1.2');
+      await f.fetch('nas');
+      expect(asked.map((u) => Uri.parse(u).host).toSet(), {
+        '192.168.1.2',
+        'nas',
+      });
     });
 
     test('rejects things that are not images or are too big', () async {

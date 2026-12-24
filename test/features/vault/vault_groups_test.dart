@@ -43,6 +43,26 @@ void main() {
     expect(rows, ['twitter.com[web,app]', 'bbc.co.uk[bbc,bbc-app]']);
   });
 
+  test('an app login is matched to a website by its brand name', () {
+    final rows = VaultGroups.of([
+      e('mega-app', 'android://hash@mega.privacy.accounts.app/'),
+      e('mega', 'https://mega.nz'),
+      e('sbi', 'https://sbi.co.in'),
+      e('sbi-app', 'android://hash@in.co.sbi.lotusintouch/'),
+    ]).map(show);
+    expect(rows, ['mega.nz[mega,mega-app]', 'sbi.co.in[sbi,sbi-app]']);
+  });
+
+  test('a brand is not guessed when unclear or from a later word', () {
+    final rows = VaultGroups.of([
+      e('two', 'android://hash@mega.privacy.accounts.app/'),
+      e('nz', 'mega.nz'),
+      e('io', 'mega.io'),
+      e('p', 'privacy.com'),
+    ]).map(show);
+    expect(rows, ['two', 'nz', 'io', 'p']);
+  });
+
   test('an app login alone never invents a website', () {
     final entries = [
       e('1', 'android://hash@com.twitter.android/'),
