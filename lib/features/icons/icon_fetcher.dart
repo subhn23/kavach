@@ -18,7 +18,23 @@ class IconFetcher {
   static const maxIcon = 200 * 1024;
   static const _maxPage = 512 * 1024;
 
+  /// The site's own icon, else that of `www.` or the main domain: many
+  /// sign-in subdomains have none. All three have the same owner.
   Future<Uint8List?> fetch(String host) async {
+    final main = Domains.registrable(host);
+    final named = main.contains('.') && !RegExp(r'^[\d.]+$').hasMatch(main);
+    for (final h in {
+      host,
+      if (named) ...['www.$host', main, 'www.$main'],
+    }) {
+      if (h.startsWith('www.www.')) continue;
+      final icon = await _fetchFrom(h);
+      if (icon != null) return icon;
+    }
+    return null;
+  }
+
+  Future<Uint8List?> _fetchFrom(String host) async {
     final direct = await _get(Uri.https(host, '/favicon.ico'), host, maxIcon);
     if (direct != null && isImage(direct.body)) return direct.body;
     final page = await _get(Uri.https(host, '/'), host, _maxPage);
