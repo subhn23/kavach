@@ -158,6 +158,48 @@ void main() {
       expect(icons.iconFor('a.example.org'), png);
     });
 
+    test('refresh fetches again at once, even icons still fresh', () async {
+      var body = png;
+      var up = true;
+      final (f, asked) = fetcher(
+        (_) => up ? http.Response.bytes(body, 200) : http.Response('', 503),
+      );
+      final icons = SiteIcons(repo: repo, store: store, fetcher: f);
+      final entries = [site('1', 'example.com')];
+      await icons.refresh(entries);
+      await idle();
+      expect(asked, isEmpty, reason: 'off: nothing fetched');
+
+      await icons.setEnabled(true);
+      await icons.track(entries);
+      await idle();
+      body = Uint8List.fromList([...png, 9]);
+      await icons.refresh(entries);
+      await idle();
+      expect(icons.iconFor('example.com'), body);
+
+      up = false;
+      await icons.refresh(entries);
+      await idle();
+      expect(icons.iconFor('example.com'), body, reason: 'old one kept');
+    });
+
+    test('refresh retries a site that had no icon', () async {
+      var found = false;
+      final (f, _) = fetcher(
+        (_) => found ? http.Response.bytes(png, 200) : http.Response('', 404),
+      );
+      final icons = SiteIcons(repo: repo, store: store, fetcher: f);
+      final entries = [site('1', 'example.com')];
+      await icons.setEnabled(true);
+      await icons.track(entries);
+      await idle();
+      found = true;
+      await icons.refresh(entries);
+      await idle();
+      expect(icons.iconFor('example.com'), png);
+    });
+
     test('shared icons are limited to sites in this vault', () async {
       await repo.upsert(site('1', 'mine.org'));
       final (f, _) = fetcher((_) => http.Response('', 404));
