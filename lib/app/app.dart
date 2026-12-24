@@ -232,6 +232,7 @@ class _UnlockedScopeState extends State<UnlockedScope>
       lockOnBackground: s.lockOnBackground,
     );
     _icons.setEnabled(s.showSiteIcons).then((_) => _trackIcons());
+    _services.launcherIcon.use(s.accentId);
   }
 
   void _trackIcons() {
