@@ -200,6 +200,16 @@ void main() {
       expect(icons.iconFor('example.com'), png);
     });
 
+    test('an app login adds no site of its own', () {
+      expect(
+        SiteIcons.hostsOf([
+          site('1', 'android://hash@com.twitter.android/'),
+          site('2', 'https://twitter.com'),
+        ]),
+        {'twitter.com'},
+      );
+    });
+
     test('a subnet group is not treated as a website', () {
       expect(
         SiteIcons.hostsOf([

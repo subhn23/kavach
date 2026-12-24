@@ -115,6 +115,7 @@ class _VaultPageState extends State<VaultPage> {
     Widget tile(VaultEntry e, {bool grouped = false}) => _Tile(
       entry: e,
       grouped: grouped,
+      appSite: VaultGroups.siteOf(e, visible),
       now: s.now ?? DateTime.now(),
       selected: e.id == _selected && !_editing,
       onTap: () => setState(() {
@@ -295,7 +296,11 @@ class _Tile extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.grouped = false,
+    this.appSite,
   });
+
+  /// For an app login, the website whose icon it borrows.
+  final String? appSite;
 
   /// Listed under a domain: indented, with the host shown.
   final bool grouped;
@@ -318,7 +323,7 @@ class _Tile extends StatelessWidget {
           subtitle: _subtitle(),
           leading: SiteAvatar(
             name: entry.title,
-            hosts: [?VaultGroups.hostOf(entry)],
+            hosts: [?VaultGroups.hostOf(entry), ?appSite],
           ),
           selected: selected,
           onTap: onTap,
