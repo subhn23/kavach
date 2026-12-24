@@ -35,14 +35,36 @@ abstract final class VaultGroups {
     return h != null && h.startsWith('www.') ? h.substring(4) : h;
   }
 
+  /// The website an app login (`android://…@com.twitter.android/`) belongs
+  /// to, found by reading its package name backwards. Only a domain that
+  /// another entry already has is returned, so a package name never sends a
+  /// request anywhere new. For display only: autofill does not use this.
+  static String? siteOf(VaultEntry e, Iterable<VaultEntry> entries) =>
+      _appSite(e, _webDomains(entries));
+
+  static Set<String> _webDomains(Iterable<VaultEntry> entries) => {
+    for (final e in entries)
+      if (hostOf(e) case final h?) Domains.registrable(h),
+  };
+
+  static String? _appSite(VaultEntry e, Set<String> webDomains) {
+    final url = e.url.trim();
+    if (!url.startsWith('android:')) return null;
+    final package = Uri.tryParse(url)?.host ?? '';
+    if (!package.contains('.')) return null;
+    final domain = Domains.registrable(package.split('.').reversed.join('.'));
+    return webDomains.contains(domain) ? domain : null;
+  }
+
   /// Entries sharing a main domain, or a local `/24` network, become one
   /// [DomainRow], placed where the first of them was. Order is otherwise
   /// unchanged. This only arranges the list: autofill still matches each
   /// address exactly.
   static List<VaultRow> of(List<VaultEntry> entries) {
+    final webDomains = _webDomains(entries);
     String? groupOf(VaultEntry e) {
       final h = hostOf(e);
-      if (h == null) return null;
+      if (h == null) return _appSite(e, webDomains);
       return _subnetOf(h) ?? Domains.registrable(h);
     }
 
@@ -61,7 +83,7 @@ abstract final class VaultGroups {
       } else if (done.add(g)) {
         final sorted = [...group]
           ..sort((a, b) => _sortKey(a).compareTo(_sortKey(b)));
-        final hosts = {for (final x in sorted) hostOf(x)!};
+        final hosts = {for (final x in sorted) ?hostOf(x)};
         // Several logins for one machine are named after the machine.
         rows.add(
           g.endsWith('/24') && hosts.length == 1
@@ -93,8 +115,10 @@ abstract final class VaultGroups {
   }
 
   /// Host order, with address numbers compared as numbers (.2 before .10).
+  /// App logins have no host and come last.
   static String _sortKey(VaultEntry e) {
-    final h = hostOf(e)!;
+    final h = hostOf(e);
+    if (h == null) return '\u{10FFFF}';
     return _ipv4(h)?.map((b) => '$b'.padLeft(3, '0')).join('.') ?? h;
   }
 }

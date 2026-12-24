@@ -33,6 +33,25 @@ void main() {
     expect(rows, ['1', '2', '5', '6']);
   });
 
+  test('an app login joins the website it belongs to', () {
+    final rows = VaultGroups.of([
+      e('app', 'android://hash==@com.twitter.android/'),
+      e('web', 'https://twitter.com/login'),
+      e('bbc-app', 'android://hash@uk.co.bbc.news/'),
+      e('bbc', 'bbc.co.uk'),
+    ]).map(show);
+    expect(rows, ['twitter.com[web,app]', 'bbc.co.uk[bbc,bbc-app]']);
+  });
+
+  test('an app login alone never invents a website', () {
+    final entries = [
+      e('1', 'android://hash@com.twitter.android/'),
+      e('2', 'android://hash@com.twitter.lite/'),
+    ];
+    expect(VaultGroups.of(entries).map(show), ['1', '2']);
+    expect(VaultGroups.siteOf(entries.first, entries), isNull);
+  });
+
   test('local addresses on one subnet are grouped, in numeric order', () {
     final rows = VaultGroups.of([
       e('ten', 'http://192.168.1.10'),
