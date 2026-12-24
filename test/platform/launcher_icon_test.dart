@@ -106,6 +106,14 @@ void main() {
       );
       expect(kotlin, contains('"${p.id}"'));
     }
-    expect('android.intent.category.LAUNCHER'.allMatches(manifest).length, 8);
+    // Launchers skip the one filter with a data element: it is only there so
+    // that `flutter run` can find the activity.
+    final shown = RegExp('<intent-filter>.*?</intent-filter>', dotAll: true)
+        .allMatches(manifest)
+        .map((m) => m[0]!)
+        .where((f) => f.contains('android.intent.category.LAUNCHER'))
+        .toList();
+    expect(shown.where((f) => !f.contains('<data ')).length, 8);
+    expect(shown.where((f) => f.contains('<data ')).length, 1);
   });
 }

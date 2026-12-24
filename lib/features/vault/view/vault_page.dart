@@ -372,7 +372,8 @@ class _Empty extends StatelessWidget {
     final c = SuTheme.of(context);
     return Center(
       key: const Key('vault-empty'),
-      child: Padding(
+      // Scrolls when a small screen or the keyboard leaves too little room.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(SuSpace.s5),
         child: Column(
           mainAxisSize: MainAxisSize.min,
