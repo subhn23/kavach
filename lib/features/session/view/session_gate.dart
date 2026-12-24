@@ -6,6 +6,7 @@ import '../../../core/platform/gateways.dart';
 import '../bloc/session_bloc.dart';
 import 'create_vault_page.dart';
 import 'unlock_page.dart';
+import '../../../app/kavach_mark.dart';
 
 /// Shows [child] only while the vault is unlocked. Otherwise shows the create
 /// or unlock screen, so nothing from the vault can render while locked.
@@ -95,7 +96,7 @@ class AuthFrame extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(LucideIcons.shieldCheck, color: c.accent, size: 28),
+                      KavachMark(size: 28, color: c.accent),
                       const SizedBox(width: SuSpace.s3),
                       Text('Kavach', style: SuType.heading(c)),
                     ],

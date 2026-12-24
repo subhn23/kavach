@@ -8,6 +8,7 @@ import '../../vault/domain/vault_entry.dart';
 import '../autofill_cubit.dart';
 import '../domain/autofill_matcher.dart';
 import '../domain/autofill_request.dart';
+import '../../../app/kavach_mark.dart';
 
 /// Shown over everything while Android waits for Kavach to fill a login
 /// form or to save one it just saw.
@@ -62,7 +63,7 @@ class _Header extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(LucideIcons.shieldCheck, color: c.accent, size: 22),
+            KavachMark(size: 22, color: c.accent),
             const SizedBox(width: SuSpace.s2),
             Text('Kavach', style: SuType.heading(c)),
           ],

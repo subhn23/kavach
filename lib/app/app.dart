@@ -32,6 +32,7 @@ import '../features/vault/data/vault_repository.dart';
 import '../features/vault/domain/vault_entry.dart';
 import '../features/vault/view/vault_page.dart';
 import 'services.dart';
+import 'kavach_mark.dart';
 
 class KavachApp extends StatefulWidget {
   /// Pass [services] for a fully wired app, or just a [repository] to use
@@ -394,7 +395,7 @@ class _HomeShellState extends State<HomeShell> {
       onSelected: (i) => _go(_Tab.values[i]),
       sidebarHeader: Row(
         children: [
-          Icon(LucideIcons.shieldCheck, color: c.accent, size: 26),
+          KavachMark(size: 26, color: c.accent),
           const SizedBox(width: SuSpace.s3 - 2),
           Text('Kavach', style: SuType.heading(c)),
         ],
