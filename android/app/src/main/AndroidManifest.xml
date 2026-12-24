@@ -28,6 +28,14 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- For `flutter run`, which looks for the launch activity here
+                 and ignores the aliases below. The data element keeps
+                 launchers from matching it, so it adds no second icon. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <data android:scheme="kavach-flutter-tool"/>
+            </intent-filter>
         </activity>
         <!-- Autofill: the service only finds login fields; filling and saving
              happen in AutofillActivity after the user unlocks Kavach. -->
