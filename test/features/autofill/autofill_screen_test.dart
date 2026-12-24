@@ -37,6 +37,12 @@ class FakeAutofill implements AutofillPlatform {
 
   bool enabled = false;
   int opened = 0;
+  bool? chromeOff;
+  int chromeOpened = 0;
+  @override
+  Future<bool?> chromeNeedsSetup() async => chromeOff;
+  @override
+  Future<void> openChromeSettings() async => chromeOpened++;
   @override
   Future<bool> isEnabled() async => enabled;
   @override

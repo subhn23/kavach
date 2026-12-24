@@ -143,4 +143,39 @@ void main() {
     await tapKey(t, 'autofill-open');
     expect(fake.opened, 1);
   });
+
+  Future<FakeAutofill> settingsWith(WidgetTester t, bool? chromeOff) async {
+    final fake = FakeAutofill()..chromeOff = chromeOff;
+    final h = await Harness.create(autofill: fake);
+    await h.pump(t, const SettingsPage(), size: const Size(1000, 2600));
+    await t.pump();
+    return fake;
+  }
+
+  testWidgets('warns when Chrome still uses its own autofill', (t) async {
+    final fake = await settingsWith(t, true);
+    expect(find.byKey(const Key('chrome-warning')), findsOneWidget);
+    await t.tap(find.text('Open Chrome settings'));
+    expect(fake.chromeOpened, 1);
+
+    // The user fixes it in Chrome and comes back.
+    fake.chromeOff = false;
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    await t.pump();
+    await t.pump();
+    expect(find.byKey(const Key('chrome-warning')), findsNothing);
+  });
+
+  testWidgets('no Chrome warning when it is set up or cannot be told', (
+    t,
+  ) async {
+    await settingsWith(t, null);
+    expect(find.byKey(const Key('chrome-warning')), findsNothing);
+    expect(find.textContaining('In Chrome, also turn on'), findsOneWidget);
+  });
 }
