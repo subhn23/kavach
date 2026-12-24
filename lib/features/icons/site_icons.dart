@@ -127,7 +127,7 @@ class SiteIcons extends ChangeNotifier implements IconShare {
   static Set<String> hostsOf(Iterable<VaultEntry> entries) => {
     for (final e in entries) ?VaultGroups.hostOf(e),
     for (final row in VaultGroups.of(entries.toList()))
-      if (row is DomainRow) row.domain,
+      if (row is DomainRow && !row.isSubnet) row.domain,
   };
 
   /// Fetches icons for all [entries], not only the ones on screen.
