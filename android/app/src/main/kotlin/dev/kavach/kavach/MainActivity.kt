@@ -18,5 +18,11 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         ScreenChannel.attach(flutterEngine, this)
         AutofillBridge.attach(flutterEngine, this)
+        LauncherIcons.attach(flutterEngine)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) LauncherIcons.apply(this)
     }
 }

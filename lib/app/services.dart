@@ -26,6 +26,7 @@ class AppServices {
     this.files = const NoFiles(),
     this.biometrics = const NoBiometrics(),
     this.screen = const NoScreenGuard(),
+    this.launcherIcon = const NoLauncherIcon(),
     this.qr,
     this.syncFactory,
     this.autofill = const NoAutofill(),
@@ -56,6 +57,7 @@ class AppServices {
   final FileGateway files;
   final BiometricGate biometrics;
   final ScreenGuard screen;
+  final LauncherIcon launcherIcon;
 
   /// Null when this device cannot scan QR codes.
   final QrScanner? qr;

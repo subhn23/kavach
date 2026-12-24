@@ -17,6 +17,7 @@ import 'features/vault/data/vault_store.dart';
 import 'features/transfer/chromium_import.dart';
 import 'platform/biometric_gate.dart';
 import 'platform/file_gateway.dart';
+import 'platform/launcher_icon.dart';
 import 'platform/mac_browser_reader.dart';
 import 'platform/notifier.dart';
 import 'platform/qr_scanner.dart';
@@ -57,6 +58,7 @@ Future<void> main() async {
         files: PlatformFiles(),
         biometrics: DeviceBiometricGate(),
         screen: PlatformScreenGuard(),
+        launcherIcon: const PlatformLauncherIcon(),
         qr: mobile || Platform.isMacOS ? CameraQrScanner() : null,
         autofill: Platform.isAndroid ? AndroidAutofill() : const NoAutofill(),
         browsers: Platform.isMacOS

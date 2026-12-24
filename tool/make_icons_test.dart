@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sutra_ui/sutra_ui.dart';
 
 const green = Color(0xFF0A8500);
 
@@ -27,10 +28,7 @@ void mark(Canvas c, double size, double span) {
     ..lineTo(4, 6)
     ..arcToPoint(const Offset(5, 5), radius: r)
     ..cubicTo(7, 5, 9.5, 3.8, 11.24, 2.28)
-    ..arcToPoint(
-      const Offset(12.76, 2.28),
-      radius: const Radius.circular(1.17),
-    )
+    ..arcToPoint(const Offset(12.76, 2.28), radius: const Radius.circular(1.17))
     ..cubicTo(14.51, 3.81, 17, 5, 19, 5)
     ..arcToPoint(const Offset(20, 6), radius: r)
     ..close();
@@ -45,7 +43,11 @@ void mark(Canvas c, double size, double span) {
   c.restore();
 }
 
-Future<void> png(String path, int size, void Function(Canvas, double) draw) async {
+Future<void> png(
+  String path,
+  int size,
+  void Function(Canvas, double) draw,
+) async {
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec)..scale(size / 1024);
   draw(canvas, 1024);
@@ -83,11 +85,20 @@ void main() {
       };
       for (final MapEntry(:key, :value) in densities.entries) {
         final dir = 'android/app/src/main/res/mipmap-$key';
-        // Android 7 and older.
-        await png('$dir/ic_launcher.png', (48 * value).round(), (c, w) {
-          c.drawCircle(Offset(w / 2, w / 2), w * .46, fill);
-          mark(c, w, 600);
-        });
+        // Android 7 and older: one per accent preset, cobalt the default.
+        for (final p in SuAccents.all) {
+          final name = p.id == SuAccents.cobalt.id
+              ? 'ic_launcher'
+              : 'ic_launcher_${p.id}';
+          await png('$dir/$name.png', (48 * value).round(), (c, w) {
+            c.drawCircle(
+              Offset(w / 2, w / 2),
+              w * .46,
+              Paint()..color = p.seed,
+            );
+            mark(c, w, 600);
+          });
+        }
         // Android 8+: the launcher masks and colours the background itself.
         await png(
           '$dir/ic_launcher_foreground.png',
