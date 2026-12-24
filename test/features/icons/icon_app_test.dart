@@ -23,6 +23,51 @@ final png = base64Decode(
 void main() {
   setUpAll(loadKavachFonts);
 
+  testWidgets('the refresh button fetches icons again', (t) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final repo = VaultRepository(
+      store: InMemoryVaultStore(),
+      crypto: VaultCrypto(params: KdfParams.testOnly),
+    );
+    await t.runAsync(() async {
+      await repo.create('correct horse battery staple');
+      await repo.upsert(entry('1', 'Example', url: 'https://example.com'));
+      repo.lock();
+    });
+    var requests = 0;
+    await t.pumpWidget(
+      KavachApp(
+        services: AppServices(
+          repository: repo,
+          clipboardApi: FakeClipboardApi(),
+          iconFetcher: IconFetcher(
+            client: MockClient((_) async {
+              requests++;
+              return http.Response.bytes(png, 200);
+            }),
+          ),
+        ),
+      ),
+    );
+    await settle(t);
+    await typeInto(t, 'unlock-password', 'correct horse battery staple');
+    await tapKey(t, 'unlock-submit');
+    await settle(t);
+    await tapKey(t, 'open-settings');
+    await settle(t);
+    expect(find.byKey(const Key('refresh-site-icons')), findsNothing);
+    await tapKey(t, 'set-site-icons');
+    await settle(t, rounds: 8);
+    final before = requests;
+    await tapKey(t, 'refresh-site-icons');
+    await settle(t, rounds: 8);
+    expect(requests, before + 1);
+    // Let the confirmation toast finish.
+    await t.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('turning the switch on gives existing entries their icon', (
     t,
   ) async {

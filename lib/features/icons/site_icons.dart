@@ -86,6 +86,9 @@ class SiteIcons extends ChangeNotifier implements IconShare {
   var _unsaved = 0;
   final _queue = Queue<String>();
   final _pending = <String>{};
+
+  /// Sites to fetch again however recent their icon is.
+  final _forced = <String>{};
   var _running = 0;
   var _enabled = false;
   var _disposed = false;
@@ -105,6 +108,7 @@ class SiteIcons extends ChangeNotifier implements IconShare {
       _missing.clear();
       _queue.clear();
       _pending.clear();
+      _forced.clear();
       await _store.delete();
     }
     _changed();
@@ -135,11 +139,29 @@ class SiteIcons extends ChangeNotifier implements IconShare {
     hosts.forEach(_want);
   }
 
+  /// Fetches every icon for [entries] again, for a site that has changed its
+  /// icon. An icon is only replaced once its new one arrives.
+  Future<void> refresh(Iterable<VaultEntry> entries) async {
+    if (!_enabled || _disposed) return;
+    final hosts = hostsOf(entries);
+    await _loading;
+    if (!_enabled || _disposed) return;
+    for (final host in hosts) {
+      _forced.add(host);
+      _missing.remove(host);
+      _enqueue(host);
+    }
+  }
+
   void _want(String host) {
     final now = _clock();
     bool within(DateTime? t, Duration d) => t != null && now.difference(t) < d;
     if (_icons.containsKey(host) && within(_fetched[host], _refresh)) return;
     if (within(_missing[host], _retry)) return;
+    _enqueue(host);
+  }
+
+  void _enqueue(String host) {
     if (_pending.add(host)) {
       _queue.add(host);
       _pump();
@@ -158,6 +180,7 @@ class SiteIcons extends ChangeNotifier implements IconShare {
     // Loading the cache may have supplied it in the meantime.
     final cached = _fetched[host];
     final fresh =
+        !_forced.remove(host) &&
         _icons.containsKey(host) &&
         cached != null &&
         _clock().difference(cached) < _refresh;
