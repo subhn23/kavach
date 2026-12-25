@@ -10,6 +10,22 @@ devices. No account, no server, no telemetry.
 
 Targets: macOS · Linux (incl. Omarchy) · Windows · Android (phone & tablet).
 
+## Screenshots
+
+All data shown is made up.
+
+**Vault on desktop**
+
+<img src="docs/screenshots/vault-desktop.png" width="800" alt="Vault on desktop">
+
+<p>
+  <img src="docs/screenshots/vault-phone.png" width="260" alt="Vault on a phone">
+  <img src="docs/screenshots/authenticator.png" width="260" alt="Authenticator codes">
+  <img src="docs/screenshots/health.png" width="260" alt="Password health">
+</p>
+
+<sub>Vault on a phone · Authenticator codes · Password health</sub>
+
 ## Features
 - **Vault**: logins, API keys, encryption keys, notes; tags, favourites, search;
   Argon2id + XChaCha20-Poly1305, crash-safe file with automatic `.bak`
