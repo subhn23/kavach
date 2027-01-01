@@ -7,6 +7,7 @@ import 'package:sutra_ui/sutra_ui.dart';
 
 import '../core/password/password_generator.dart';
 import '../core/platform/auto_lock.dart';
+import '../features/browser/view/browser_host.dart';
 import '../features/authenticator/view/authenticator_page.dart';
 import '../features/icons/site_avatar.dart';
 import '../features/icons/site_icons.dart';
@@ -313,7 +314,11 @@ class _UnlockedScopeState extends State<UnlockedScope>
           onPointerDown: (_) => _autoLock.touch(),
           onPointerMove: (_) => _autoLock.touch(),
           onPointerSignal: (_) => _autoLock.touch(),
-          child: widget.child,
+          child: BlocBuilder<SettingsCubit, AppSettings>(
+            buildWhen: (a, b) => a.browserExtension != b.browserExtension,
+            builder: (context, s) =>
+                BrowserHost(enabled: s.browserExtension, child: widget.child),
+          ),
         ),
       ),
     ),

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
+import '../../browser/view/browser_settings.dart';
 import '../../icons/site_avatar.dart';
 import '../../../app/services.dart';
 import '../../../core/crypto/errors.dart';
@@ -499,6 +500,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   ]),
                   if (_services.autofill.isSupported)
                     const _Section('Autofill', [AutofillSettings()]),
+                  if (_services.browser != null)
+                    const _Section('Browsers', [BrowserSettings()]),
                   _Section('Your data', [
                     Wrap(
                       children: [
